@@ -1201,7 +1201,10 @@ void Widget::flushMessages() const
   manager->flushMessages();
 }
 
-void Widget::paint(Graphics* graphics, const gfx::Region& drawRegion, const bool isBg)
+void Widget::paint(Graphics* graphics,
+                   const gfx::Region& drawRegion,
+                   const bool isBg,
+                   const DrawableRegionFlags flags)
 {
   if (drawRegion.isEmpty())
     return;
@@ -1224,10 +1227,11 @@ void Widget::paint(Graphics* graphics, const gfx::Region& drawRegion, const bool
     for (auto child : widget->children())
       processing.push(child);
 
-    // Intersect drawRegion with widget's drawable region.
+    // Intersect "drawRegion" with widget's drawable region. Both
+    // regions are in the bounds() coordinates.
     Region region;
-    widget->getDrawableRegion(region, kCutTopWindows);
-    region.createIntersection(region, drawRegion);
+    widget->getDrawableRegion(region, flags);
+    region &= drawRegion;
 
     Graphics graphics2(display, base::AddRef(graphics->getInternalSurface()));
 
@@ -1279,7 +1283,7 @@ bool Widget::paintEvent(Graphics* graphics, const bool isBg)
     if (parentWidget) {
       gfx::Region rgn(parentWidget->bounds());
       rgn &= gfx::Region(graphics->deviceClipBounds());
-      parentWidget->paint(graphics, rgn, true);
+      parentWidget->paint(graphics, rgn, true, kCutTopWindows);
     }
     else {
       // Clear surface with transparent color
