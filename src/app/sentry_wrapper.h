@@ -34,10 +34,20 @@ public:
   // the "give consent" check box for first time.
   static bool areThereCrashesToReport();
 
+  static bool isInitialized();
+
+  struct Feedback {
+    std::string email;
+    std::string comments;
+    // "positive", "neutral", "negative"
+    std::string type;
+    bool attachExtras = false;
+  };
   static void addBreadcrumb(const char* message);
   static void addBreadcrumb(const std::string& message);
   static void addBreadcrumb(const std::string& message,
                             const std::map<std::string, std::string>& data);
+  static bool sendFeedback(const Feedback& feedback);
 
 private:
   void setupDirs(sentry_options_t* options);
