@@ -513,8 +513,14 @@ void StateWithWheelBehavior::processWheelAction(Editor* editor,
 bool StateWithWheelBehavior::onTouchMagnify(Editor* editor, ui::TouchMessage* msg)
 {
   render::Zoom zoom = editor->zoom();
-  zoom = render::Zoom::fromScale(zoom.internalScale() +
-                                 zoom.internalScale() * msg->magnification());
+  const double newScale = (zoom.internalScale() + zoom.internalScale() * msg->magnification());
+
+  if (Preferences::instance().editor.smoothZoom() && !msg->shiftPressed()) {
+    zoom = render::Zoom::fromRealScale(newScale);
+  }
+  else {
+    zoom = render::Zoom::fromClosestScale(newScale);
+  }
 
   setZoom(editor, zoom, msg->position());
   return true;
