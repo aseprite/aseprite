@@ -4,14 +4,15 @@
 <gui>
   <vbox expansive="true" id="controls">
     <hbox expansive="true">
-      <grid columns="2" id="controls">
+      <grid expansive="true" columns="2" id="controls">
         <label text="@replace_color.from" for="from" />
         <colorpicker id="from" cell_align="horizontal" />
         <label text="@replace_color.to" for="to" />
         <colorpicker id="to" cell_align="horizontal" />
+        <separator horizontal="true" cell_hspan="2" />
+        <label text="@replace_color.tolerance" for="tolerance" />
+        <slider min="0" max="255" id="tolerance" />
       </grid>
     </hbox>
-    <label text="@replace_color.tolerance" for="tolerance" />
-    <slider min="0" max="255" id="tolerance" />
   </vbox>
 </gui>

@@ -3,7 +3,7 @@
 <!-- Copyright (C) 2001-2016  David Capello -->
 <gui>
 <window id="sprite_properties" text="@.title" help="sprite-properties">
-  <vbox>
+  <vbox expansive="true">
     <grid id="properties_grid" columns="3">
       <label text="@.filename" />
       <entry text="" id="name" maxsize="256" minwidth="64" readonly="true" cell_align="horizontal" />
@@ -53,7 +53,7 @@
       </view>
     </vbox>
 
-    <separator horizontal="true" />
+    <boxfiller />
     <hbox>
       <boxfiller />
       <hbox homogeneous="true">
