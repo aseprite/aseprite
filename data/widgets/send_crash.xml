@@ -2,8 +2,7 @@
 <!-- Copyright (C) 2014-2016 by David Capello -->
 <gui>
 <window id="send_crash" text="@.title">
-  <vbox>
-
+  <vbox expansive="true">
     <vbox id="official">
       <label text="@.send_file" />
       <link id="filename" text="" url="" />
@@ -18,10 +17,14 @@
       <link id="dev_filename" text="" url="" />
     </vbox>
 
-    <separator horizontal="true" />
-
-    <button text="@.do_it_later" closewindow="true" />
-    <button text="@.delete_file" closewindow="true" id="delete_file" />
+    <boxfiller />
+    <hbox>
+      <boxfiller />
+      <hbox homogenous="true">
+        <button text="@.do_it_later" closewindow="true" magnet="true" minwidth="60" />
+        <button text="@.delete_file" closewindow="true" id="delete_file" />
+      </hbox>
+    </hbox>
   </vbox>
 </window>
 </gui>

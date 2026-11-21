@@ -48,7 +48,6 @@
       <boxfiller />
 
       <boxfiller cell_align="vertical" cell_hspan="3" />
-      <separator horizontal="true" cell_hspan="3" cell_align="horizontal" />
       <hbox cell_hspan="3">
         <boxfiller />
         <hbox homogeneous="true">

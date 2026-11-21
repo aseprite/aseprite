@@ -1,12 +1,12 @@
 <!-- Aseprite -->
 <!-- Copyright (C) 2001-2018 by David Capello -->
 <gui>
-<hbox id="despeckle">
-  <grid columns="2">
+<hbox id="despeckle" expansive="true">
+  <grid columns="2" expansive="true">
     <label text="@.width" for="width" />
-    <expr id="width" cell_align="horizontal" />
+    <expr id="width" cell_align="horizontal" expansive="true" />
     <label text="@.height" for="height" />
-    <expr id="height" cell_align="horizontal" />
+    <expr id="height" cell_align="horizontal" expansive="true" />
   </grid>
 </hbox>
 </gui>

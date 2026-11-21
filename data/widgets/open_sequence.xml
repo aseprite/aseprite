@@ -3,7 +3,7 @@
 <!-- Copyright (C) 2016 by David Capello -->
 <gui>
 <window id="open_sequence" text="@.title">
-  <vbox>
+  <vbox expansive="true">
     <label text="@.description" for="files" />
     <view expansive="true" id="view" minwidth="128" minheight="64">
       <listbox id="files" multiselect="true" />
@@ -14,14 +14,13 @@
     </hbox>
     <separator horizontal="true" />
     <check id="repeat" text="@.repeat" />
-    <check id="dont_show" text="@general.dont_show" />
     <hbox>
+      <check id="dont_show" text="@general.dont_show" />
       <boxfiller />
       <hbox homogeneous="true">
         <button id="agree" text="@.agree" closewindow="true" minwidth="60" />
         <button id="skip" text="@.skip" closewindow="true" minwidth="60" magnet="true" />
       </hbox>
-      <boxfiller />
     </hbox>
   </vbox>
 </window>

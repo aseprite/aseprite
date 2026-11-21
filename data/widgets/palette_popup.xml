@@ -9,8 +9,8 @@
     </hbox>
     <view id="view" expansive="true" />
     <hbox>
-      <button id="load_pal" text="@.load" minwidth="80" magnet="true" />
-      <hbox expansive="true" />
+      <button id="load_pal" text="@.load" minwidth="60" magnet="true" />
+      <boxfiller />
       <button id="open_folder" text="@.open_folder" minwidth="60" />
     </hbox>
   </vbox>
