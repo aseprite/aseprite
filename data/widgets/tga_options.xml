@@ -2,13 +2,14 @@
 <!-- Copyright (C) 2020  Igara Studio S.A. -->
 <gui>
 <window id="tga_options" text="@.title">
-  <grid columns="2">
-    <label text="@.bits_per_pixel" id="bits_per_pixel_label" for="bits_per_pixel" />
-    <combobox id="bits_per_pixel" cell_align="horizontal" />
-
+  <vbox expansive="true">
+    <grid columns="2">
+      <label text="@.bits_per_pixel" id="bits_per_pixel_label" for="bits_per_pixel" />
+      <combobox id="bits_per_pixel" cell_align="horizontal" />
+    </grid>
     <check text="@.compress" id="compress" cell_hspan="2" />
 
-    <separator horizontal="true" cell_hspan="2" />
+    <boxfiller />
 
     <hbox cell_hspan="2">
       <check text="@general.dont_show" id="dont_show" tooltip="@general.dont_show_tooltip" />
@@ -18,6 +19,6 @@
         <button text="@general.cancel" closewindow="true" />
       </hbox>
     </hbox>
-  </grid>
+  </vbox>
 </window>
 </gui>

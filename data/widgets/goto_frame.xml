@@ -2,15 +2,17 @@
 <!-- Copyright (C) 2001-2017 by David Capello -->
 <gui>
 <window id="goto_frame" text="@.title">
-  <vbox>
+  <vbox expansive="true">
     <label text="@.frame_or_tags" for="frame" />
     <vbox id="frame_placeholder" />
 
-    <separator horizontal="true" />
-
-    <hbox homogeneous="true" cell_align="right">
-      <button text="@general.ok" closewindow="true" id="ok" magnet="true" minwidth="60" />
-      <button text="@general.cancel" closewindow="true" />
+    <boxfiller />
+    <hbox>
+      <boxfiller />
+      <hbox homogeneous="true">
+        <button text="@general.ok" closewindow="true" id="ok" magnet="true" minwidth="60" />
+        <button text="@general.cancel" closewindow="true" />
+      </hbox>
     </hbox>
   </vbox>
 </window>
