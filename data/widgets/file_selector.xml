@@ -4,7 +4,7 @@
 <gui>
   <window id="file_selector" text="">
   <vbox id="main">
-    <box horizontal="true">
+    <hbox>
       <hbox noborders="true">
         <button text="" id="go_back_button" style="go_back_button"
                 tooltip="@.go_back_button_tooltip" tooltip_dir="bottom" />
@@ -24,7 +24,7 @@
       <button text="" id="refresh_button" style="refresh_button"
                 tooltip="@.refresh_button_tooltip" tooltip_dir="bottom" />
       <check id="show_hidden_check" text="@.show_hidden" />
-    </box>
+    </hbox>
     <vbox id="file_view_placeholder" expansive="true" />
     <grid columns="2">
       <label text="@.file_name" id="file_name_label" for="file_name" />
@@ -34,10 +34,10 @@
       <hbox cell_align="horizontal">
         <combobox id="file_type" minwidth="70" />
         <boxfiller />
-        <box horizontal="true" homogeneous="true">
+        <hbox homogeneous="true">
           <button text="@general.ok" closewindow="true" id="ok" magnet="true" minwidth="60" />
           <button text="@general.cancel" closewindow="true" id="cancel" />
-        </box>
+        </hbox>
       </hbox>
     </grid>
   </vbox>

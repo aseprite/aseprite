@@ -145,7 +145,6 @@
 
     </panel>
 
-    <separator horizontal="true" cell_hspan="4" />
     <hbox cell_hspan="4">
       <boxfiller />
       <hbox>

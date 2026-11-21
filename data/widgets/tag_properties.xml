@@ -6,7 +6,6 @@
 <window id="tag_properties" text="@.title">
   <vbox>
     <grid id="properties_grid" columns="3">
-
       <label text="@.name" for="name" />
       <entry maxsize="256" id="name" magnet="true" cell_align="horizontal" expansive="true" />
       <button id="user_data" icon="icon_user_data" maxsize="32" tooltip="@general.user_data" />
@@ -24,14 +23,14 @@
       <vbox id="repeat_placeholder" cell_hspan="2" />
     </grid>
     <boxfiller />
-    <grid columns="2">
-      <separator horizontal="true" cell_align="horizontal" cell_hspan="2" minwidth="180" />
 
-      <hbox homogeneous="true" cell_hspan="2" cell_align="right">
+    <hbox>
+      <boxfiller />
+      <hbox homogeneous="true">
         <button text="@general.ok" closewindow="true" id="ok" magnet="true" minwidth="60" />
         <button text="@general.cancel" closewindow="true" />
       </hbox>
-    </grid>
+    </hbox>
   </vbox>
 </window>
 </gui>
