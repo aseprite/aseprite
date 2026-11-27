@@ -7,6 +7,7 @@
 #include "app/ui/toolset_tree.h"
 
 #include "app/i18n/strings.h"
+#include "base/string.h"
 #include "skin/skin_theme.h"
 #include "text/font_metrics.h"
 #include "ui/message.h"
@@ -23,57 +24,16 @@ namespace app {
 using namespace ui;
 using namespace app::skin;
 
-void ToolsetTreeNode::removeChild(TreeNode* child)
-{
-  if (!child || child->parent() != this)
-    return;
-
-  auto* prev = child->prev();
-  auto* next = child->next();
-
-  if (prev)
-    prev->setNext(next);
-  else
-    m_firstChild = next;
-
-  if (next)
-    next->setPrev(prev);
-  else
-    m_lastChild = prev;
-
-  child->attachTo(nullptr, nullptr, nullptr);
-}
-
-void ToolsetTreeNode::insertChildBefore(TreeNode* child, TreeNode* before)
-{
-  if (!child || !before || before->parent() != this)
-    return;
-
-  auto* prev = before->prev();
-  child->attachTo(this, prev, before);
-  before->setPrev(child);
-
-  if (prev)
-    prev->setNext(child);
-  else
-    m_firstChild = child;
-}
-
 ToolsetTree::ToolsetTree() : m_dragTimer(300, this)
 {
+  setShowRoot(false);
   initTheme();
 }
 
-int ToolsetTree::nodeHeight(const TreeNode* node) const
-{
-  return node->textBlob() ? node->textBlob()->bounds().h + (m_themeCache.itemSpacing * 2) :
-                            m_themeCache.rowHeight;
-}
-
-ToolsetTreeNode* ToolsetTree::nodeAtY(int y, int* outNodeY) const
+TreeNode* ToolsetTree::nodeAtY(int y, int* outNodeY) const
 {
   int nodeY = border().top();
-  for (auto* node = root(); node; node = node->nextInTree()) {
+  for (auto* node = firstNode(); node; node = node->nextInTree()) {
     int nextNodeY = nodeY + nodeHeight(node);
     if (y >= nodeY && y < nextNodeY) {
       if (outNodeY)
@@ -85,30 +45,19 @@ ToolsetTreeNode* ToolsetTree::nodeAtY(int y, int* outNodeY) const
   return nullptr;
 }
 
-void ToolsetTree::toggleCollapse(TreeNode* node, bool recursive)
-{
-  if (node == root())
-    return;
-  Tree::toggleCollapse(node, recursive);
-}
-
 bool ToolsetTree::onProcessMessage(Message* msg)
 {
-  auto* mouseMsg = static_cast<MouseMessage*>(msg);
-  const gfx::PointF offsetPos(mouseMsg->position() - childrenBounds().origin() -
-                              gfx::Point(border().left(), 0));
-  auto* node = nodeAtY(offsetPos.y);
-
-  if (node == root())
-    return true;
-
   switch (msg->type()) {
     case kDoubleClickMessage:
     case kMouseDownMessage:   {
+      auto* mouseMsg = static_cast<MouseMessage*>(msg);
+      const gfx::PointF offsetPos(mouseMsg->position() - childrenBounds().origin() -
+                                  gfx::Point(border().left(), 0));
+      auto* node = nodeAtY(offsetPos.y);
       const int eyeW = m_themeCache.openEye ? m_themeCache.openEye->size().w : 0;
       if (mouseMsg->left() && node && eyeW > 0 && offsetPos.x >= 0 && offsetPos.x < eyeW) {
         auto* parent = node->parent();
-        bool nodeVisible = node->isVisible() && (parent == root() || parent->isVisible());
+        bool nodeVisible = node->isVisible() && parent->isVisible();
 
         if (nodeVisible) {
           node->setVisible(false);
@@ -157,9 +106,14 @@ bool ToolsetTree::onProcessMessage(Message* msg)
         m_hotNode = nullptr;
         invalidate();
       }
-      return Tree::onProcessMessage(msg);
+      break;
 
     case kMouseMoveMessage: {
+      auto* mouseMsg = static_cast<MouseMessage*>(msg);
+      const gfx::PointF offsetPos(mouseMsg->position() - childrenBounds().origin() -
+                                  gfx::Point(border().left(), 0));
+      auto* node = nodeAtY(offsetPos.y);
+
       if (!m_dragNode && m_hotNode != node) {
         m_hotNode = node;
         invalidate();
@@ -173,7 +127,7 @@ bool ToolsetTree::onProcessMessage(Message* msg)
         const bool dragIsTool = !dragIsGroup;
         const bool targetIsGroup = target && (target->parent() == root());
 
-        if (target && target != m_dragNode && target != root() && (dragIsTool || targetIsGroup)) {
+        if (target && target != m_dragNode && (dragIsTool || targetIsGroup)) {
           m_dropTarget = target;
           const int h = nodeHeight(target);
           const int relY = offsetPos.y - targetNodeY;
@@ -208,14 +162,14 @@ bool ToolsetTree::onProcessMessage(Message* msg)
       if (m_dragTimer.isRunning())
         return true;
 
-      return Tree::onProcessMessage(msg);
+      break;
     }
     case kMouseUpMessage: {
       m_dragTimer.stop();
 
       if (m_dragNode && m_dropTarget && m_dropTarget != m_dragNode) {
         auto* oldParent = m_dragNode->parent();
-        const bool dragIsGroup = (oldParent == root());
+        const bool dragIsTool = oldParent != root();
         if (oldParent)
           oldParent->removeChild(m_dragNode);
 
@@ -229,23 +183,22 @@ bool ToolsetTree::onProcessMessage(Message* msg)
         else {
           auto* targetParent = m_dropTarget->parent();
           if (targetParent) {
-            if (!dragIsGroup && targetParent == root()) {
-              const std::string& baseName = Strings::options_toolset_new_group();
+            if (dragIsTool && targetParent == root()) {
+              std::string baseName = base::string_to_upper(Strings::options_toolset_new_group());
               int n = 1;
-              for (bool found = true; found; ++n) {
+              for (bool found; found; ++n) {
                 found = false;
-                std::string candidate = baseName + " " + std::to_string(n);
-                for (auto* g = root()->firstChild(); g; g = g->next()) {
+                std::string candidate = fmt::format("{} {}", baseName, n);
+                for (auto* g = firstNode(); g; g = g->next()) {
                   if (g->text() == candidate) {
                     found = true;
                     break;
                   }
                 }
               }
-              std::string groupName = baseName + " " + std::to_string(n - 1);
-              std::string groupId = "custom_group_" + std::to_string(n - 1);
-              auto* newGroup = new ToolsetTreeNode(groupName);
-              newGroup->setRemovable(true);
+              std::string groupName = fmt::format("{} {}", baseName, n - 1);
+              std::string groupId = groupName;
+              auto* newGroup = new TreeNode(groupName);
               newGroup->setId(groupId);
               newGroup->addChild(m_dragNode);
               newGroup->setIcon(m_dragNode->icon());
@@ -275,13 +228,14 @@ bool ToolsetTree::onProcessMessage(Message* msg)
           }
         }
 
-        if (oldParent && oldParent != root() && !oldParent->firstChild() &&
-            oldParent->isRemovable()) {
-          oldParent->parent()->removeChild(oldParent);
-          delete oldParent;
-        }
-        else if (oldParent && oldParent != root() && oldParent->firstChild()) {
-          oldParent->setIcon(oldParent->firstChild()->icon());
+        if (dragIsTool) {
+          if (!oldParent->firstChild()) {
+            oldParent->parent()->removeChild(oldParent);
+            delete oldParent;
+          }
+          else {
+            oldParent->setIcon(oldParent->firstChild()->icon());
+          }
         }
 
         setSelected(m_dragNode, true);
@@ -292,7 +246,7 @@ bool ToolsetTree::onProcessMessage(Message* msg)
       m_dragNode = nullptr;
       m_dropTarget = nullptr;
 
-      return Tree::onProcessMessage(msg);
+      break;
     }
     case kTimerMessage: {
       if (static_cast<TimerMessage*>(msg)->timer() == &m_dragTimer) {
@@ -301,7 +255,7 @@ bool ToolsetTree::onProcessMessage(Message* msg)
           m_dragNode = m_dragCandidate;
 
           gfx::PointF pt(clientChildrenBounds().origin() + gfx::PointF(border().size()));
-          for (auto* node = root(); node; node = node->nextInTree()) {
+          for (auto* node = firstNode(); node; node = node->nextInTree()) {
             if (node == m_dragCandidate)
               break;
             pt.y += nodeHeight(node);
@@ -314,7 +268,7 @@ bool ToolsetTree::onProcessMessage(Message* msg)
         }
         return true;
       }
-      return Tree::onProcessMessage(msg);
+      break;
     }
   }
   return Tree::onProcessMessage(msg);
@@ -343,7 +297,7 @@ void ToolsetTree::onPaint(PaintEvent& ev)
   const int eyeW = m_themeCache.openEye ? m_themeCache.openEye->size().w : 0;
   const int eyeOffset = eyeW;
 
-  for (auto* node = root(); node; node = node->nextInTree()) {
+  for (auto* node = firstNode(); node; node = node->nextInTree()) {
     const bool draw = clipBounds.intersects(
       gfx::Rect(point.x, point.y, fullWidth, nodeHeight(node)));
 
@@ -358,14 +312,12 @@ void ToolsetTree::onPaint(PaintEvent& ev)
     if (draw) {
       const auto depth = node->depth();
       const int currentDepthSpacing = eyeOffset + depth * depthSpacing;
-      const bool nodeVisible = (node == root()) ||
-                               (node->isVisible() && (!node->parent() || node->parent() == root() ||
-                                                      node->parent()->isVisible()));
+      const bool nodeVisible = node->isVisible() && node->parent()->isVisible();
       const gfx::Color nodeColor = nodeVisible ? textColors.text.color() :
                                                  textColors.disabledText.color();
 
       // Eye icon (only on hovered row)
-      if (node != root() && eyeW > 0 && node == m_hotNode) {
+      if (eyeW > 0 && node == m_hotNode) {
         const auto& eyeIcon = nodeVisible ? m_themeCache.openEye : m_themeCache.closedEye;
         if (eyeIcon) {
           if (coloredIcons() && nodeVisible)
@@ -386,26 +338,18 @@ void ToolsetTree::onPaint(PaintEvent& ev)
       if (node->icon()) {
         const gfx::Point iconPoint(textPoint.x - node->icon()->size().w - itemSpacing,
                                    guiscaled_center(textPoint.y, height, node->icon()->size().w));
-        if (nodeVisible) {
-          if (coloredIcons())
-            g->drawRgbaSurface(node->icon()->bitmap(0), iconPoint.x, iconPoint.y);
-          else
-            g->drawColoredRgbaSurface(node->icon()->bitmap(0), nodeColor, iconPoint.x, iconPoint.y);
-        }
+        if (nodeVisible && coloredIcons())
+          g->drawRgbaSurface(node->icon()->bitmap(0), iconPoint.x, iconPoint.y);
         else
           g->drawColoredRgbaSurface(node->icon()->bitmap(0), nodeColor, iconPoint.x, iconPoint.y);
       }
 
-      // Text background when selected
+      // Text
       if (node == selected() && isEnabled()) {
         g->drawRect(
           gfx::RectF(textPoint - gfx::Point(itemSpacing / 2, itemSpacing / 2),
                      node->textBlob()->bounds().size() + gfx::SizeF(itemSpacing, itemSpacing)),
           selectedBackgroundPaint);
-      }
-
-      // Text
-      if (node == selected() && isEnabled()) {
         g->drawTextBlob(node->textBlob(), textPoint, selectedPaint);
       }
       else {
@@ -421,7 +365,7 @@ void ToolsetTree::onPaint(PaintEvent& ev)
   // Drop preview
   if (m_dragNode && m_dropTarget) {
     int targetNodeY = 0;
-    for (auto* node = root(); node; node = node->nextInTree()) {
+    for (auto* node = firstNode(); node; node = node->nextInTree()) {
       if (node == m_dropTarget)
         break;
       targetNodeY += nodeHeight(node);

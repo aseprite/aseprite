@@ -239,10 +239,12 @@ void ToolBox::applyToolsetLayout(const XMLElement* toolsetElem)
           break;
         }
       }
-      if (group) {
-        group->setVisible(true);
-        reorderedGroups.push_back(group);
+      if (!group) {
+        group = new ToolGroup(groupId);
+        m_groups.push_back(group);
       }
+      group->setVisible(true);
+      reorderedGroups.push_back(group);
 
       XMLElement* xmlTool = xmlGroup->FirstChildElement("tool");
       while (xmlTool) {
@@ -316,7 +318,7 @@ void ToolBox::applyToolsetLayout(const XMLElement* toolsetElem)
 
   for (auto* group : m_groups) {
     if (std::find(reorderedGroups.begin(), reorderedGroups.end(), group) == reorderedGroups.end())
-      reorderedGroups.push_back(group);
+      delete group;
   }
 
   for (auto* tool : m_tools) {

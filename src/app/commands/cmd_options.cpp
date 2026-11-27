@@ -1122,11 +1122,8 @@ public:
     for (auto* group = m_toolsetLayout->root()->firstChild(); group; group = group->next()) {
       auto* groupElem = doc.NewElement("group");
       groupElem->SetAttribute("id", group->id().c_str());
-      if (group->isRemovable())
-        groupElem->SetAttribute("name", group->text().c_str());
+      groupElem->SetAttribute("name", group->text().c_str());
       groupElem->SetAttribute("visible", group->isVisible());
-      if (group->isRemovable())
-        groupElem->SetAttribute("removable", true);
 
       for (auto* tool = group->firstChild(); tool; tool = tool->next()) {
         auto* toolElem = doc.NewElement("tool");
@@ -1852,10 +1849,10 @@ private:
     loadLanguages();
   }
 
-  static ToolsetTreeNode* makeToolNode(tools::Tool* tool, skin::SkinTheme* theme)
+  static TreeNode* makeToolNode(tools::Tool* tool, skin::SkinTheme* theme)
   {
     const skin::SkinPartPtr icon = theme->getToolPart(tool->getId().c_str());
-    auto* node = new ToolsetTreeNode(tool->getText(), icon);
+    auto* node = new TreeNode(tool->getText(), icon);
     node->setId(tool->getId());
     return node;
   }
@@ -1896,7 +1893,7 @@ private:
 
     auto* toolbox = App::instance()->toolBox();
     auto* theme = static_cast<skin::SkinTheme*>(this->theme());
-    auto* toolsetRoot = new ToolsetTreeNode("");
+    auto* toolsetRoot = new TreeNode("");
 
     auto& layouts = App::instance()->mainWindow()->layoutSelector()->layouts();
     auto* toolsetElem = layouts.toolsetElement();
@@ -1910,10 +1907,9 @@ private:
           continue;
 
         const char* groupName = groupElem->Attribute("name");
-        auto* toolGroup = new ToolsetTreeNode(groupName ? groupName : groupNameFormatting(groupId));
+        auto* toolGroup = new TreeNode(groupName ? groupName : groupNameFormatting(groupId));
         toolGroup->setId(groupId);
         toolGroup->setVisible(groupElem->BoolAttribute("visible", true));
-        toolGroup->setRemovable(groupElem->BoolAttribute("removable", false));
         toolsetRoot->addChild(toolGroup);
 
         for (auto* toolElem = groupElem->FirstChildElement("tool"); toolElem;
@@ -1937,7 +1933,7 @@ private:
     else {
       for (auto it = toolbox->begin_group(); it != toolbox->end_group(); ++it) {
         auto* groupIt = *it;
-        auto* toolGroup = new ToolsetTreeNode(groupNameFormatting(groupIt->id()));
+        auto* toolGroup = new TreeNode(groupNameFormatting(groupIt->id()));
         toolGroup->setId(groupIt->id());
         toolsetRoot->addChild(toolGroup);
 
