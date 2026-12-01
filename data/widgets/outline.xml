@@ -2,42 +2,41 @@
 <!-- Copyright (C) 2019 by Igara Studio S.A. -->
 <gui>
   <vbox id="outline" expansive="true">
-    <grid columns="2">
-      <label text="@.color" for="color" />
-      <colorpicker id="color" cell_align="horizontal" />
-      <label text="@.bg_color" for="bg_color" />
-      <colorpicker id="bg_color" cell_align="horizontal" />
-    </grid>
-    <hbox>
-      <vbox>
-        <hbox>
-          <buttonset id="outline_type" columns="2">
-            <item icon="outline_circle" tooltip="@.circle" tooltip_dir="right" />
-            <item icon="outline_square" tooltip="@.square" tooltip_dir="left" />
-            <item icon="outline_horizontal" tooltip="@.horizontal" tooltip_dir="right" />
-            <item icon="outline_vertical" tooltip="@.vertical" tooltip_dir="left" />
-          </buttonset>
-        </hbox>
-        <hbox>
-          <buttonset id="outline_matrix" columns="3">
-            <item icon="outline_empty_pixel" style="outline_cell" />
-            <item icon="outline_empty_pixel" style="outline_cell" />
-            <item icon="outline_empty_pixel" style="outline_cell" />
-            <item icon="outline_empty_pixel" style="outline_cell" />
-            <item icon="outline_empty_pixel" style="outline_cell" />
-            <item icon="outline_empty_pixel" style="outline_cell" />
-            <item icon="outline_empty_pixel" style="outline_cell" />
-            <item icon="outline_empty_pixel" style="outline_cell" />
-            <item icon="outline_empty_pixel" style="outline_cell" />
-          </buttonset>
-        </hbox>
-      </vbox>
-      <vbox>
-        <buttonset id="place" columns="1">
-          <item text="@.outside" />
-          <item text="@.inside" />
+    <vbox>
+      <grid columns="2" expansive="true">
+        <label text="@.color" for="color" />
+        <colorpicker id="color" cell_align="horizontal" />
+        <label text="@.bg_color" for="bg_color" />
+        <colorpicker id="bg_color" cell_align="horizontal" />
+      </grid>
+    </vbox>
+    <vbox expansive="true">
+      <separator text="@.place" horizontal="true"/>
+      <buttonset id="place" columns="2">
+        <item text="@.outside" />
+        <item text="@.inside" />
+      </buttonset>
+      <separator text="@.type" horizontal="true" />
+      <buttonset id="outline_type" columns="4">
+        <item icon="outline_circle" tooltip="@.circle" tooltip_dir="right" />
+        <item icon="outline_square" tooltip="@.square" tooltip_dir="left" />
+        <item icon="outline_horizontal" tooltip="@.horizontal" tooltip_dir="right" />
+        <item icon="outline_vertical" tooltip="@.vertical" tooltip_dir="left" />
+      </buttonset>
+      <separator text="@.custom" horizontal="true" />
+      <hbox>
+        <buttonset id="outline_matrix" columns="3">
+          <item icon="outline_empty_pixel" style="outline_cell" />
+          <item icon="outline_empty_pixel" style="outline_cell" />
+          <item icon="outline_empty_pixel" style="outline_cell" />
+          <item icon="outline_empty_pixel" style="outline_cell" />
+          <item icon="outline_empty_pixel" style="outline_cell" />
+          <item icon="outline_empty_pixel" style="outline_cell" />
+          <item icon="outline_empty_pixel" style="outline_cell" />
+          <item icon="outline_empty_pixel" style="outline_cell" />
+          <item icon="outline_empty_pixel" style="outline_cell" />
         </buttonset>
-      </vbox>
-    </hbox>
+      </hbox>
+    </vbox>
   </vbox>
 </gui>
