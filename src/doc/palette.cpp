@@ -1,5 +1,5 @@
 // Aseprite Document Library
-// Copyright (c) 2020-2024 Igara Studio S.A.
+// Copyright (c) 2020-present Igara Studio S.A.
 // Copyright (c) 2001-2017 David Capello
 //
 // This file is released under the terms of the MIT license.
@@ -125,6 +125,8 @@ void Palette::setFrame(frame_t frame)
 void Palette::setEntry(int i, color_t color)
 {
   ASSERT(i >= 0 && i < size());
+  if (i < 0 || i >= size())
+    return;
 
   m_colors[i] = color;
   ++m_modifications;

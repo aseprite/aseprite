@@ -471,6 +471,10 @@ Palette* AsepriteDecoder::readColorChunk(Palette* prevPal, frame_t frame)
     if (!size)
       size = 256;
 
+    // Resize the palette if this chunk introduces new colors
+    if (pal->size() < skip + size)
+      pal->resize(skip + size);
+
     for (c = skip; c < skip + size; c++) {
       r = read8();
       g = read8();
@@ -500,6 +504,10 @@ Palette* AsepriteDecoder::readColor2Chunk(Palette* prevPal, frame_t frame)
     if (!size)
       size = 256;
 
+    // Resize the palette if this chunk introduces new colors
+    if (pal->size() < skip + size)
+      pal->resize(skip + size);
+
     for (c = skip; c < skip + size; c++) {
       r = read8();
       g = read8();
@@ -521,8 +529,17 @@ Palette* AsepriteDecoder::readPaletteChunk(Palette* prevPal, frame_t frame)
   int to = read32();
   readPadding(8);
 
-  if (newSize > 0)
+  if (newSize > 0) {
+    // No more than 2^24 colors (full 24bpp RGB spectrum)
+    if (newSize > 0x1000000)
+      throw base::Exception("Palette chunk is too big, %d colors", newSize);
+
     pal->resize(newSize);
+  }
+
+  // Limit from/to fields to the palette range
+  from = std::max(0, from);
+  to = std::min(to, newSize > 0 ? newSize - 1 : pal->size() - 1);
 
   for (int c = from; c <= to; ++c) {
     int flags = read16();
