@@ -884,6 +884,7 @@
         </style>
         <style id="workspace_separator" extends="horizontal_separator">
             <background color="workspace"/>
+            <background-border part="separator_horz" color="tab_normal_text" align="middle"/>
         </style>
         <style id="workspace_panel">
             <background color="workspace"/>
