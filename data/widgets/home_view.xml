@@ -17,7 +17,7 @@
                 style="workspace_splitter">
         <vbox id="recents_section" noborders="true" expansive="true" childspacing="0" style="workspace_panel">
           <hbox id="recents_menu" border="4">
-            <label text="@.recent_files" style="workspace_link" />
+            <label text="@.recent_files" />
             <boxfiller />
             <buttonset id="recent_folders" columns="1">
               <item icon="icon_folder" tooltip="@.recent_folders" tooltip_dir="bottom" />
