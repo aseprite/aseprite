@@ -201,7 +201,7 @@ public:
   gfx::Size rotatedCanvasSize(double angle) const;
   gfx::Size rotatedCanvasSize() const { return rotatedCanvasSize(m_view.angle); }
   gfx::Point mainTilePosition() const;
-  void expandRegionByTiledMode(gfx::Region& rgn, const bool withProj) const;
+  void expandRegionByTiledMode(gfx::Region& rgn) const;
   void collapseRegionByTiledMode(gfx::Region& rgn) const;
 
   // Changes the scroll to see the given point as the center of the editor.

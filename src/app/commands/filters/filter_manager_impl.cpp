@@ -365,24 +365,26 @@ void FilterManagerImpl::flush()
 
     for (Editor* editor : UIContext::instance()->getAllEditorsIncludingPreview(document())) {
       // We expand the region one pixel at the top and bottom of the
-      // region [m_row,m_nextRowToFlush) to be updated on the screen to
-      // avoid screen artifacts when we apply filters like convolution
-      // matrices.
-      gfx::Rect rect(
-        editor->editorToScreen(gfx::Point(m_bounds.x, m_bounds.y + m_nextRowToFlush - 1),
-                               EditorCoord::OnScreen),
-        gfx::Size(editor->projection().applyX(m_bounds.w),
-                  (editor->projection().scaleY() >= 1 ? editor->projection().applyY(h + 2) :
-                                                        editor->projection().removeY(h + 2))));
+      // region [m_row,m_nextRowToFlush) to be updated on the screen
+      // to avoid screen artifacts when we apply filters like
+      // convolution matrices.
+      const int screenH = (editor->projection().scaleY() >= 1 ?
+                             editor->projection().applyY(h + 2) :
+                             editor->projection().removeY(h + 2));
+      gfx::Rect rect(m_bounds.x, m_bounds.y + m_nextRowToFlush - 1, m_bounds.w, screenH);
 
-      gfx::Region reg1(rect);
-      editor->expandRegionByTiledMode(reg1, true);
+      gfx::Region canvasRegion(rect);
+      editor->expandRegionByTiledMode(canvasRegion);
 
-      gfx::Region reg2;
-      editor->getDrawableRegion(reg2, Widget::kCutTopWindows);
-      reg1.createIntersection(reg1, reg2);
+      gfx::Region screenRegion;
+      for (const gfx::Rect& rc : canvasRegion)
+        screenRegion |= gfx::Region(editor->editorToScreen(rc));
 
-      editor->invalidateRegion(reg1);
+      gfx::Region regClip;
+      editor->getDrawableRegion(regClip, Widget::kCutTopWindows);
+      screenRegion &= regClip;
+
+      editor->invalidateRegion(screenRegion);
     }
 
     m_nextRowToFlush = m_row + 1;

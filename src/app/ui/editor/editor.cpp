@@ -3292,9 +3292,10 @@ gfx::Point Editor::mainTilePosition() const
   return m_tiledModeHelper.mainTilePosition();
 }
 
-void Editor::expandRegionByTiledMode(gfx::Region& rgn, const bool withProj) const
+// The region is given in canvas coordinates (not in screen coordinates).
+void Editor::expandRegionByTiledMode(gfx::Region& rgn) const
 {
-  m_tiledModeHelper.expandRegionByTiledMode(rgn, withProj ? &m_proj : nullptr);
+  m_tiledModeHelper.expandRegionByTiledMode(rgn);
 }
 
 void Editor::collapseRegionByTiledMode(gfx::Region& rgn) const
@@ -3327,10 +3328,13 @@ void Editor::invalidateCanvasRegion(const gfx::Region& updateRegion)
   if (m_renderEngine)
     m_renderEngine->invalidateRenderCache(this, updateRegion);
 
+  gfx::Region updateRegionExt = updateRegion;
+  expandRegionByTiledMode(updateRegionExt);
+
   // Convert canvas coordinates to screen
   gfx::Region screenRegion;
-  for (const Rect& updateRect : updateRegion)
-    screenRegion |= gfx::Region(editorToScreen(updateRect, EditorCoord::OnScreen));
+  for (const gfx::Rect& rc : updateRegionExt)
+    screenRegion |= gfx::Region(editorToScreen(rc, EditorCoord::OnScreen));
 
   invalidateRegion(screenRegion);
 }

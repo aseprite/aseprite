@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2016-2026  Igara Studio S.A.
+// Copyright (C) 2016-present  Igara Studio S.A.
 // Copyright (C) 2001-2015  David Capello
 //
 // This program is distributed under the terms of
@@ -11,7 +11,6 @@
 #include "app/transformation.h"
 #include "doc/sprite.h"
 #include "filters/tiled_mode.h"
-#include "render/projection.h"
 
 using namespace filters;
 
@@ -41,10 +40,8 @@ public:
 
   gfx::Point mainTilePosition() const;
 
-  void expandRegionByTiledMode(gfx::Region& rgn, const render::Projection* proj = nullptr) const;
-
+  void expandRegionByTiledMode(gfx::Region& rgn) const;
   void collapseRegionByTiledMode(gfx::Region& rgn) const;
-
   void wrapPosition(gfx::Region& rgn) const;
 
   // Wraps around the position of the transformation according to the canvas size,

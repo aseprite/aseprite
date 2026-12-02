@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2016-2026  Igara Studio S.A.
+// Copyright (C) 2016-present  Igara Studio S.A.
 // Copyright (C) 2001-2015  David Capello
 //
 // This program is distributed under the terms of
@@ -40,41 +40,37 @@ gfx::Point TiledModeHelper::mainTilePosition() const
   return pt;
 }
 
-void TiledModeHelper::expandRegionByTiledMode(gfx::Region& rgn,
-                                              const render::Projection* proj) const
+void TiledModeHelper::expandRegionByTiledMode(gfx::Region& rgn) const
 {
-  gfx::Region tile = rgn;
   const bool xTiled = (int(m_mode) & int(filters::TiledMode::X_AXIS));
   const bool yTiled = (int(m_mode) & int(filters::TiledMode::Y_AXIS));
+  if (!xTiled && !yTiled)
+    return;
+
   int w = m_canvas->width();
   int h = m_canvas->height();
-  if (proj) {
-    w = proj->applyX(w);
-    h = proj->applyY(h);
-  }
+
+  int u0 = 0, u1 = 0;
+  int v0 = 0, v1 = 0;
   if (xTiled) {
-    tile.offset(w, 0);
-    rgn |= tile;
-    tile.offset(w, 0);
-    rgn |= tile;
-    tile.offset(-2 * w, 0);
+    u0 = 0;
+    u1 = 2;
   }
   if (yTiled) {
-    tile.offset(0, h);
-    rgn |= tile;
-    tile.offset(0, h);
-    rgn |= tile;
-    tile.offset(0, -2 * h);
+    v0 = 0;
+    v1 = 2;
   }
-  if (xTiled && yTiled) {
-    tile.offset(w, h);
-    rgn |= tile;
-    tile.offset(w, 0);
-    rgn |= tile;
-    tile.offset(-w, h);
-    rgn |= tile;
-    tile.offset(w, 0);
-    rgn |= tile;
+
+  gfx::Region tile = rgn;
+  for (int v = v0; v <= v1; ++v) {
+    for (int u = u0; u <= u1; ++u) {
+      if (u == u0 && v == v0)
+        continue;
+
+      tile.offset(u * w, v * h);
+      rgn |= tile;
+      tile.offset(-u * w, -v * h);
+    }
   }
 }
 
