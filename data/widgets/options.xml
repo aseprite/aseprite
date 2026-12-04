@@ -792,7 +792,6 @@
         </vbox>
       </panel>
     </hbox>
-    <separator horizontal="true" />
     <hbox>
       <boxfiller />
       <hbox homogeneous="true">

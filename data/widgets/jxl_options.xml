@@ -2,25 +2,25 @@
 <!-- Copyright (C) 2026-present  Igara Studio S.A. -->
 <gui>
 <window id="jxl_options" text="@.title">
-  <grid columns="2">
+  <vbox expansive="true">
+    <grid columns="2">
+      <boxfiller />
+      <hbox>
+        <label text="@.speed_slowest" />
+        <boxfiller />
+        <label text="@.speed_fastest" />
+      </hbox>
+
+      <label text="@.speed" for="speed" />
+      <slider min="0" max="4" id="speed" cell_align="horizontal" width="128" />
+
+      <check id="lossy" text="@.lossy_encoding" cell_hspan="2" />
+
+      <label text="@.quality" id="quality_label" for="quality" />
+      <slider min="0" max="100" id="quality" cell_align="horizontal" width="128" />
+    </grid>
     <boxfiller />
     <hbox>
-      <label text="@.speed_slowest" />
-      <boxfiller />
-      <label text="@.speed_fastest" />
-    </hbox>
-
-    <label text="@.speed" for="speed" />
-    <slider min="0" max="4" id="speed" cell_align="horizontal" width="128" />
-
-    <check id="lossy" text="@.lossy_encoding" cell_hspan="2" />
-
-    <label text="@.quality" id="quality_label" for="quality" />
-    <slider min="0" max="100" id="quality" cell_align="horizontal" width="128" />
-
-    <separator horizontal="true" cell_hspan="2" />
-
-    <hbox cell_hspan="2">
       <check text="@general.dont_show" id="dont_show" tooltip="@general.dont_show_tooltip" />
       <boxfiller />
       <hbox homogeneous="true">
@@ -28,6 +28,6 @@
         <button text="@general.cancel" closewindow="true" />
       </hbox>
     </hbox>
-  </grid>
+  </vbox>
 </window>
 </gui>

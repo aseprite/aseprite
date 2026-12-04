@@ -3,7 +3,7 @@
 <!-- Copyright (C) 2001-2018 by David Capello -->
 <gui>
   <window id="import_sprite_sheet" text="@.title" help="sprite-sheet#import">
-    <vbox>
+    <vbox expansive="true">
       <grid columns="4">
         <button id="select_file" text="@select_file.text" cell_hspan="4" />
 
@@ -40,15 +40,15 @@
         <expr id="vertical_padding" text="0" />
 
         <check id="partial_tiles" text="@.partial_tiles" cell_hspan="4" />
-
-        <hbox cell_hspan="4">
-          <boxfiller />
-          <hbox>
-          </hbox>
+      </grid>
+      <boxfiller />
+      <hbox>
+        <boxfiller />
+        <hbox homogeneous="true">
           <button id="import" text="@.import" minwidth="60" magnet="true" cell_align="center" closewindow="true" />
           <button id="cancel" text="@.cancel" minwidth="60" cell_align="center" closewindow="true" />
         </hbox>
-      </grid>
+      </hbox>
     </vbox>
   </window>
 </gui>
