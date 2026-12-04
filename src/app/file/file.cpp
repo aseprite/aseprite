@@ -898,6 +898,29 @@ void FileOp::operate(IFileOpProgress* progress)
         // frame/image).
         m_document->sprite()->setSize(canvasSize.w, canvasSize.h);
 
+        // Background layer cels must always match the sprite canvas size.
+        if (m_seq.layer && m_seq.layer->isBackground()) {
+          Sprite* sprite = m_document->sprite();
+          const color_t bg = (sprite->pixelFormat() == IMAGE_INDEXED ?
+                                sprite->transparentColor() :
+                                m_document->bgColor(m_seq.layer));
+          for (Cel* cel : m_seq.layer->cels()) {
+            Image* image = cel->image();
+            if (!image || cel->link())
+              continue;
+
+            if (image->width() == canvasSize.w &&
+                image->height() == canvasSize.h &&
+                cel->x() == 0 && cel->y() == 0) {
+              continue;
+            }
+
+            ImageRef newImage(
+              doc::crop_image(image, -cel->x(), -cel->y(), canvasSize.w, canvasSize.h, bg));
+            cel->data()->setImage(newImage, m_seq.layer);
+            cel->setPosition(0, 0);
+          }
+        }
         // Set the frames range
         m_document->sprite()->setTotalFrames(frame);
       }
