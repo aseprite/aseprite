@@ -499,6 +499,62 @@ echo ""
 echo "  $active_build_dir/bin/aseprite$exe"
 echo ""
 
+# Offer to install a launcher (app bundle / desktop entry) with the icon.
+# shortcut: macOS and Linux only, no Windows shortcut yet.
+if [[ ! $auto && ( $is_macos || $is_linux ) ]] ; then
+    icons="$source_dir/data/icons"
+    read -p "Install Aseprite as a regular app with icon [y/N]? "
+    if [[ "$REPLY" == "y" || "$REPLY" == "Y" ]] ; then
+        if [ $is_macos ] ; then
+            install_dir=/Applications
+            read -p "Install directory [$install_dir]? " dir_read
+            if [ "$dir_read" != "" ] ; then install_dir="$dir_read" ; fi
+            app="$active_build_dir/bin/Aseprite.app"
+            if [ ! -d "$app" ] ; then
+                echo "$app not found, skipping install."
+            elif mkdir -p "$install_dir" && rm -rf "$install_dir/Aseprite.app" && cp -R "$app" "$install_dir/Aseprite.app" ; then
+                # Build an .icns from the repo's PNG icons.
+                iconset="$(mktemp -d)/aseprite.iconset"
+                mkdir "$iconset"
+                cp "$icons/ase16.png"  "$iconset/icon_16x16.png"
+                cp "$icons/ase32.png"  "$iconset/icon_16x16@2x.png"
+                cp "$icons/ase32.png"  "$iconset/icon_32x32.png"
+                cp "$icons/ase64.png"  "$iconset/icon_32x32@2x.png"
+                cp "$icons/ase128.png" "$iconset/icon_128x128.png"
+                cp "$icons/ase256.png" "$iconset/icon_128x128@2x.png"
+                cp "$icons/ase256.png" "$iconset/icon_256x256.png"
+                plist="$install_dir/Aseprite.app/Contents/Info.plist"
+                iconutil -c icns "$iconset" -o "$install_dir/Aseprite.app/Contents/Resources/aseprite.icns" &&
+                    { /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile aseprite" "$plist" 2>/dev/null ||
+                      /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string aseprite" "$plist" ; }
+                # Editing the bundle breaks its signature and macOS then ignores the icon: re-sign ad hoc.
+                codesign --force --deep -s - "$install_dir/Aseprite.app"
+                touch "$install_dir/Aseprite.app"
+                echo "Installed: $install_dir/Aseprite.app"
+            else
+                echo "Install failed."
+            fi
+        else
+            install_dir="$HOME/.local/share/applications"
+            read -p "Directory for the .desktop file [$install_dir]? " dir_read
+            if [ "$dir_read" != "" ] ; then install_dir="$dir_read" ; fi
+            mkdir -p "$install_dir" && cat > "$install_dir/aseprite.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Aseprite
+GenericName=Sprite Editor
+Comment=Animated sprite editor & pixel art tool
+Icon=$icons/ase256.png
+Categories=Graphics;2DGraphics;RasterGraphics;
+Exec="$active_build_dir/bin/aseprite" %U
+Terminal=false
+StartupWMClass=Aseprite
+EOF
+            echo "Installed: $install_dir/aseprite.desktop"
+        fi
+    fi
+fi
+
 # Run Aseprite in --auto mode
 if [[ $auto && ! $norun ]] ; then
     "$active_build_dir/bin/aseprite$exe"
