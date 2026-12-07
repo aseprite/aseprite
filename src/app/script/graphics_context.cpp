@@ -62,6 +62,8 @@ void GraphicsContext::color(gfx::Color color)
 
 void GraphicsContext::fillText(const std::string& text, int x, int y)
 {
+  if (!m_font)
+    return;
   if (auto theme = skin::SkinTheme::instance()) {
     text::draw_text(m_surface.get(),
                     theme->fontMgr(),
@@ -77,6 +79,8 @@ void GraphicsContext::fillText(const std::string& text, int x, int y)
 
 gfx::Size GraphicsContext::measureText(const std::string& text) const
 {
+  if (!m_font)
+    return gfx::Size();
   if (auto theme = skin::SkinTheme::instance()) {
     return text::draw_text(nullptr, theme->fontMgr(), m_font, text, 0, 0, 0, 0, nullptr).size();
   }
