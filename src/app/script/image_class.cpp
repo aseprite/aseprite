@@ -30,7 +30,7 @@
 #include "app/util/autocrop.h"
 #include "app/util/resize_image.h"
 #include "app/util/shader_helpers.h"
-  #include "app/ui/skin/skin_theme.h"
+#include "app/ui/skin/skin_theme.h"
 #include "base/fs.h"
 #include "doc/algorithm/flip_image.h"
 #include "doc/algorithm/flip_type.h"
