@@ -38,6 +38,9 @@ public:
     curl_easy_setopt(m_curl, CURLOPT_NOSIGNAL, 1);
     curl_easy_setopt(m_curl, CURLOPT_ERRORBUFFER, m_errorBuffer.data());
 
+    // Follows 301 redirects
+    curl_easy_setopt(m_curl, CURLOPT_FOLLOWLOCATION, 1);
+
     switch (method) {
       case HttpRequest::Method::PUT: curl_easy_setopt(m_curl, CURLOPT_UPLOAD, 1L); break;
       case HttpRequest::Method::OPTIONS:

@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2020-2023, 2025  Igara Studio S.A.
+// Copyright (C) 2020-present  Igara Studio S.A.
 //
 // This program is distributed under the terms of
 // the End-User License Agreement for Aseprite.

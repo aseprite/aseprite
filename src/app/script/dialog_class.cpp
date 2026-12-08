@@ -54,6 +54,8 @@
 #include "ui/system.h"
 #include "ui/view.h"
 
+#include "fmt/format.h"
+
 #include <map>
 #include <stack>
 #include <string>
@@ -1086,6 +1088,7 @@ LUA_FUNCTION(Dialog_color)
         lua_setfield(L, -2, "color");
       });
     }
+    lua_pop(L, 1);
   }
 
   return Dialog_add_widget(L, widget);
@@ -2036,7 +2039,7 @@ LUA_FUNCTION(Dialog_set_data)
           if (expr->decimals() == 0)
             expr->setTextf("%d", lua_tointeger(L, -1));
           else
-            expr->setTextf("%.*g", expr->decimals(), lua_tonumber(L, -1));
+            expr->setText(fmt::format("{:.{}f}", lua_tonumber(L, -1), expr->decimals()));
         }
         else if (auto p = lua_tostring(L, -1)) {
           widget->setText(p);
