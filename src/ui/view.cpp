@@ -1,5 +1,5 @@
 // Aseprite UI Library
-// Copyright (C) 2018-2025  Igara Studio S.A.
+// Copyright (C) 2018-present  Igara Studio S.A.
 // Copyright (C) 2001-2017  David Capello
 //
 // This file is released under the terms of the MIT license.
@@ -73,9 +73,8 @@ void View::makeVisibleAllScrollableArea()
 {
   Size reqSize = m_viewport.calculateNeededSize();
 
-  setMinSize(gfx::Size(+reqSize.w + m_viewport.border().width() + border().width(),
-
-                       +reqSize.h + m_viewport.border().height() + border().height()));
+  setMinSize(gfx::Size(reqSize.w + m_viewport.border().width() + border().width(),
+                       reqSize.h + m_viewport.border().height() + border().height()));
 }
 
 void View::hideScrollBars()
