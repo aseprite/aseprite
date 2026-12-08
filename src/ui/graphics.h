@@ -1,5 +1,5 @@
 // Aseprite UI Library
-// Copyright (C) 2019-2025  Igara Studio S.A.
+// Copyright (C) 2019-present  Igara Studio S.A.
 // Copyright (C) 2001-2018  David Capello
 //
 // This file is released under the terms of the MIT license.
@@ -147,7 +147,7 @@ public:
                          const int align);
 
   gfx::Size measureText(const std::string& str);
-  gfx::Size fitString(const std::string& str, int maxWidth, int align);
+  gfx::Size fitString(const std::string& str, int maxWidth, int align, int maxLines = 0);
 
   // Can be used in case that you've accessed/changed the
   // getInternalSurface() directly and need to specify which area
@@ -160,7 +160,8 @@ private:
                                 gfx::Color bg,
                                 const gfx::Rect& rc,
                                 int align,
-                                bool draw);
+                                bool draw,
+                                int maxLines = 0);
   void dirty(const gfx::Rect& bounds);
 
   Display* m_display;

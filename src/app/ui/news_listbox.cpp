@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2020-2025  Igara Studio S.A.
+// Copyright (C) 2020-present  Igara Studio S.A.
 // Copyright (C) 2001-2017  David Capello
 //
 // This program is distributed under the terms of
@@ -21,6 +21,7 @@
 #include "base/string.h"
 #include "base/time.h"
 #include "text/font_metrics.h"
+#include "ui/graphics.h"
 #include "ui/link_label.h"
 #include "ui/message.h"
 #include "ui/paint_event.h"
@@ -154,6 +155,12 @@ public:
   }
 
 protected:
+  void onInitTheme(InitThemeEvent& ev) override
+  {
+    LinkLabel::onInitTheme(ev);
+    m_cachedSize.reset();
+  }
+
   void onSizeHint(SizeHintEvent& ev) override
   {
     auto theme = SkinTheme::get(this);
@@ -162,8 +169,23 @@ protected:
     gfx::Size sz = theme->calcSizeHint(this, style);
 
     if (!m_desc.empty()) {
-      // Title + number of total lines
-      sz.h *= 1 + std::count(m_desc.begin(), m_desc.end(), '\n');
+      int descHeight = 0;
+
+      if (ev.fitInWidth() > 0 && ev.fitInWidth() != m_cachedFitIn)
+        m_cachedSize.reset();
+
+      if (m_cachedSize.has_value())
+        descHeight = *m_cachedSize;
+      else {
+        ui::Graphics g(display());
+        g.setFont(font());
+        const gfx::Size textSize = g.fitString(m_desc, ev.fitInWidth(), WORDWRAP, 5);
+
+        m_cachedSize = descHeight = textSize.h;
+        m_cachedFitIn = ev.fitInWidth();
+      }
+
+      sz.h += descHeight;
     }
 
     ev.setSizeHint(gfx::Size(0, sz.h));
@@ -184,20 +206,17 @@ protected:
     gfx::Border border = theme->calcBorder(this, style);
     gfx::Border borderDetail = theme->calcBorder(this, styleDetail);
 
-    if (!m_titleBlob)
-      m_titleBlob = text::TextBlob::MakeWithShaper(theme->fontMgr(), font(), m_title);
-
     PaintWidgetPartInfo info(this);
     info.baseline = border.top();
-    if (m_titleBlob) {
-      info.textBlob = m_titleBlob;
-      info.baseline += m_titleBlob->baseline();
+    if (textBlob()) {
+      info.textBlob = textBlob();
+      info.baseline += textBlob()->baseline();
       theme->paintWidgetPart(g, style, bounds, info);
       info.baseline += border.bottom();
 
       info.text = &m_desc;
       info.textBlob = nullptr;
-      info.baseline += borderDetail.top() + m_titleBlob->baseline();
+      info.baseline += borderDetail.top() + textBlob()->baseline();
       theme->paintWidgetPart(g, styleDetail, detailsBounds, info);
     }
   }
@@ -205,7 +224,8 @@ protected:
 private:
   std::string m_title;
   std::string m_desc;
-  text::TextBlobRef m_titleBlob;
+  std::optional<int> m_cachedSize;
+  int m_cachedFitIn = 0;
 };
 
 class ProblemsItem : public NewsItem {
@@ -330,7 +350,7 @@ void NewsListBox::parseFile(const std::string& filename)
       }
 
       addChild(new NewsItem(link, title, desc));
-      if (++count == 4)
+      if (++count == 10)
         break;
     }
     itemXml = itemXml->NextSiblingElement();
