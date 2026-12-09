@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2022  Igara Studio S.A.
+// Copyright (C) 2022-present  Igara Studio S.A.
 // Copyright (C) 2001-2016  David Capello
 //
 // This program is distributed under the terms of
@@ -11,6 +11,7 @@
 
 #include "app/ui/editor/navigate_state.h"
 
+#include "app/tools/ink.h"
 #include "app/ui/editor/editor.h"
 #include "app/ui/editor/scrolling_state.h"
 #include "ui/message.h"
@@ -28,14 +29,12 @@ bool NavigateState::onMouseDown(Editor* editor, MouseMessage* msg)
   if (editor->hasCapture())
     return true;
 
-  // UIContext* context = UIContext::instance();
-  // // When an editor is clicked the current view is changed.
-  // context->setActiveView(editor->getDocView());
+  // Start scroll (middle click) or zoom loop (if the zoom tool is selected)
+  if (editor->checkForScroll(msg) || editor->checkForZoom(msg))
+    return true;
 
-  // Start scroll loop
-  EditorStatePtr newState(new ScrollingState());
-  editor->setState(newState);
-  newState->onMouseDown(editor, msg);
+  // Start scroll loop anyway
+  editor->startScrollingState(msg);
   return true;
 }
 
