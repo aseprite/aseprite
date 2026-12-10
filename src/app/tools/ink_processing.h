@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2019-2024  Igara Studio S.A.
+// Copyright (C) 2019-present  Igara Studio S.A.
 // Copyright (C) 2001-2018  David Capello
 //
 // This program is distributed under the terms of
@@ -1000,7 +1000,7 @@ public:
 
     // The image position for the gradient depends on the first user
     // click. The gradient depends on the first clicked tile.
-    gfx::Point imgPos(0, 0);
+    gfx::Point imgPos = loop->getCelOrigin();
     if (int(m_tiledMode) & int(TiledMode::X_AXIS)) {
       const int w = loop->sprite()->width();
       imgPos.x = u.x / w;
