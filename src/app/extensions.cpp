@@ -1178,7 +1178,14 @@ Extensions::Extensions()
       }
 
       try {
-        loadExtension(dir, fullFn, isBuiltinExtension);
+        const Extension* ext = loadExtension(dir, fullFn, isBuiltinExtension);
+
+        // Since we now initialize after Strings, we need check if the current language belongs to
+        // an extension and reload it.
+        for (const auto& [id, _] : ext->languages()) {
+          if (id == Strings::instance()->currentLanguage())
+            Strings::instance()->reloadLanguage();
+        }
       }
       catch (const std::exception& ex) {
         LOG(ERROR, "EXT: Error loading extension from '%s': %s\n", dir.c_str(), ex.what());
