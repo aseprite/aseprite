@@ -42,12 +42,13 @@ void Viewport::onResize(ResizeEvent& ev)
 
   PointF scroll = view->viewScroll();
 
+  const Size fitIn = childrenBounds().size();
   Rect cpos(0, 0, 0, 0);
   cpos.x = rect.x + border().left() - scroll.x;
   cpos.y = rect.y + border().top() - scroll.y;
 
   for (auto child : children()) {
-    Size reqSize = child->sizeHint();
+    Size reqSize = child->sizeHint(fitIn);
 
     cpos.w = std::max(reqSize.w, rect.w - border().width());
     cpos.h = std::max(reqSize.h, rect.h - border().height());
@@ -68,15 +69,15 @@ void Viewport::onPaint(PaintEvent& ev)
 
 Size Viewport::calculateNeededSize()
 {
+  const Size fitIn(childrenBounds().w, 0);
   Size maxSize(0, 0);
   Size reqSize;
 
   for (auto child : children()) {
-    reqSize = child->sizeHint();
+    reqSize = child->sizeHint(fitIn);
     maxSize.w = std::max(maxSize.w, reqSize.w);
     maxSize.h = std::max(maxSize.h, reqSize.h);
   }
-
   return maxSize;
 }
 

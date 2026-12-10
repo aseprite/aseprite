@@ -69,9 +69,8 @@ void View::makeVisibleAllScrollableArea()
 {
   Size reqSize = m_viewport.calculateNeededSize();
 
-  setMinSize(gfx::Size(+reqSize.w + m_viewport.border().width() + border().width(),
-
-                       +reqSize.h + m_viewport.border().height() + border().height()));
+  setMinSize(gfx::Size(reqSize.w + m_viewport.border().width() + border().width(),
+                       reqSize.h + m_viewport.border().height() + border().height()));
 }
 
 void View::hideScrollBars()

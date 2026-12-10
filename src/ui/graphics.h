@@ -144,7 +144,7 @@ public:
                          WidgetAlign align);
 
   gfx::Size measureText(const std::string& str);
-  gfx::Size fitString(const std::string& str, int maxWidth, WidgetAlign align);
+  gfx::Size fitString(const std::string& str, int maxWidth, WidgetAlign align, int maxLines = 0);
 
   // Can be used in case that you've accessed/changed the
   // getInternalSurface() directly and need to specify which area
@@ -157,7 +157,8 @@ private:
                                 gfx::Color bg,
                                 const gfx::Rect& rc,
                                 WidgetAlign align,
-                                bool draw);
+                                bool draw,
+                                int maxLines = 0);
   void dirty(const gfx::Rect& bounds);
 
   Display* m_display;

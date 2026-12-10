@@ -343,12 +343,13 @@ void ListBox::onResize(ResizeEvent& ev)
   setBoundsQuietly(ev.bounds());
 
   Rect cpos = childrenBounds();
+  const Size fitIn(cpos.w, 0);
 
   for (auto child : children()) {
     if (child->hasFlags(HIDDEN))
       continue;
 
-    cpos.h = child->sizeHint().h;
+    cpos.h = child->sizeHint(fitIn).h;
     child->setBounds(cpos);
 
     cpos.y += child->bounds().h + childSpacing();
@@ -359,12 +360,13 @@ void ListBox::onSizeHint(SizeHintEvent& ev)
 {
   int w = 0, h = 0;
   int visibles = 0;
+  const Size fitIn(ev.fitInSize());
 
   for (auto child : children()) {
     if (child->hasFlags(HIDDEN))
       continue;
 
-    Size reqSize = child->sizeHint();
+    Size reqSize = child->sizeHint(fitIn);
 
     w = std::max(w, reqSize.w);
     h += reqSize.h;

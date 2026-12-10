@@ -35,6 +35,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <limits>
 #include <string>
 
 namespace ui {
@@ -465,14 +466,18 @@ gfx::Size Graphics::measureText(const std::string& str)
     .size();
 }
 
-gfx::Size Graphics::fitString(const std::string& str, const int maxWidth, const WidgetAlign align)
+gfx::Size Graphics::fitString(const std::string& str,
+                              const int maxWidth,
+                              const WidgetAlign align,
+                              const int maxLines)
 {
   return doUIStringAlgorithm(str,
                              gfx::ColorNone,
                              gfx::ColorNone,
-                             gfx::Rect(0, 0, maxWidth, 0),
+                             gfx::Rect(0, 0, maxWidth, std::numeric_limits<int>::max()),
                              align,
-                             false);
+                             false,
+                             maxLines);
 }
 
 gfx::Size Graphics::doUIStringAlgorithm(const std::string& str,
@@ -480,7 +485,8 @@ gfx::Size Graphics::doUIStringAlgorithm(const std::string& str,
                                         const gfx::Color bg,
                                         const gfx::Rect& rc,
                                         const WidgetAlign align,
-                                        const bool draw)
+                                        const bool draw,
+                                        const int maxLines)
 {
   ASSERT(m_font);
 
@@ -501,7 +507,8 @@ gfx::Size Graphics::doUIStringAlgorithm(const std::string& str,
   gfx::Size calculatedSize(0, 0);
   std::size_t beg, end, newBeg;
   std::string line;
-  int lineSeparation = 2 * guiscale();
+  const int lineSeparation = 2 * guiscale();
+  int nline = 0;
 
   // Draw line-by-line
   for (beg = end = 0; end != std::string::npos && beg < str.size();) {
@@ -578,38 +585,41 @@ gfx::Size Graphics::doUIStringAlgorithm(const std::string& str,
     gfx::SizeF lineSize;
     if (lineBlob) {
       lineSize = lineBlob->bounds().size();
-      lineSize.h += lineSeparation;
-      calculatedSize.w = std::max<int>(calculatedSize.w, std::ceil(lineSize.w));
+      if (lineSize.w > 0) {
+        lineSize.h = metrics.descent - metrics.ascent + lineSeparation;
+        ++nline;
+        calculatedSize.w = std::max<int>(calculatedSize.w, std::ceil(lineSize.w));
 
-      // Render the text
-      if (draw) {
-        int xout;
-        if ((align & CENTER) == CENTER)
-          xout = pt.x + rc.w / 2 - lineSize.w / 2;
-        else if ((align & RIGHT) == RIGHT)
-          xout = pt.x + rc.w - lineSize.w;
-        else
-          xout = pt.x;
+        // Render the text
+        if (draw) {
+          int xout;
+          if ((align & CENTER) == CENTER)
+            xout = pt.x + rc.w / 2 - lineSize.w / 2;
+          else if ((align & RIGHT) == RIGHT)
+            xout = pt.x + rc.w - lineSize.w;
+          else
+            xout = pt.x;
 
-        Paint paint;
-        paint.style(os::Paint::Fill);
-        if (!gfx::is_transparent(bg)) {
-          paint.color(bg);
-          drawRect(gfx::RectF(xout, pt.y, rc.w, lineSize.h), paint);
+          Paint paint;
+          paint.style(os::Paint::Fill);
+          if (!gfx::is_transparent(bg)) {
+            paint.color(bg);
+            drawRect(gfx::RectF(xout, pt.y, rc.w, lineSize.h), paint);
+          }
+          paint.color(fg);
+
+          float baselineDelta = -metrics.ascent - lineBlob->baseline();
+          drawTextBlob(lineBlob, gfx::PointF(xout, pt.y + baselineDelta), paint);
         }
-        paint.color(fg);
 
-        float baselineDelta = -metrics.ascent - lineBlob->baseline();
-        drawTextBlob(lineBlob, gfx::PointF(xout, pt.y + baselineDelta), paint);
+        pt.y += lineSize.h;
+        calculatedSize.h += lineSize.h;
       }
-
-      pt.y += lineSize.h;
-      calculatedSize.h += lineSize.h;
     }
 
     beg = newBeg;
 
-    if (pt.y + lineSize.h >= rc.y2())
+    if ((pt.y >= rc.y2()) || (maxLines > 0 && nline >= maxLines))
       break;
   }
 
