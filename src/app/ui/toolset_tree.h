@@ -8,6 +8,7 @@
 #define APP_UI_TOOLSET_TREE_H_INCLUDED
 
 #include "app/ui/tree.h"
+#include "obs/connection.h"
 #include "ui/timer.h"
 
 namespace app {
@@ -25,6 +26,10 @@ protected:
 private:
   enum class DropPos { Before, Inside, After };
 
+  void showPopup();
+  void startRename(TreeNode* node);
+  void removeGroupIfEmpty(TreeNode* group);
+  TreeNode* createNewGroup();
   TreeNode* nodeAtY(int y, int* outNodeY = nullptr) const;
 
   struct {
@@ -44,6 +49,7 @@ private:
   gfx::Point m_dragMousePos;
   gfx::Point m_dragOffset;
   TreeNode* m_hotNode = nullptr;
+  obs::scoped_connection m_rightClickConn;
 };
 
 } // namespace app

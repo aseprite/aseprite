@@ -322,8 +322,11 @@ void ToolBox::applyToolsetLayout(const XMLElement* toolsetElem)
   }
 
   for (auto* tool : m_tools) {
-    if (std::find(reorderedTools.begin(), reorderedTools.end(), tool) == reorderedTools.end())
+    if (std::find(reorderedTools.begin(), reorderedTools.end(), tool) == reorderedTools.end()) {
+      // Hide the missing tool in the Toolset Tree
+      tool->setVisible(false);
       reorderedTools.push_back(tool);
+    }
   }
 
   m_groups = reorderedGroups;

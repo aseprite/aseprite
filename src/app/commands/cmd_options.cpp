@@ -1122,6 +1122,9 @@ public:
     toolsElem->SetAttribute("id", "_default_");
 
     for (auto* group = m_toolsetLayout->root()->firstChild(); group; group = group->next()) {
+      if (!group->hasChildren())
+        continue;
+
       auto* groupElem = doc.NewElement("group");
       groupElem->SetAttribute("id", group->id().c_str());
       groupElem->SetAttribute("name", group->text().c_str());
