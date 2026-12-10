@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2022-2025  Igara Studio S.A.
+// Copyright (C) 2022-present  Igara Studio S.A.
 //
 // This program is distributed under the terms of
 // the End-User License Agreement for Aseprite.
@@ -521,9 +521,9 @@ EditorState::LeaveAction WritingTextState::onLeaveState(Editor* editor, EditorSt
 
       expand.validateDestCanvas(gfx::Region(extraCel->cel()->bounds()));
 
-      expand.getDestCanvas()->copy(
-        extraCel->image(),
-        gfx::Clip(extraCel->cel()->position(), extraCel->image()->bounds()));
+      expand.getDestCanvas()->copy(extraCel->image(),
+                                   gfx::Clip(extraCel->cel()->position() - expand.getCelOrigin(),
+                                             extraCel->image()->bounds()));
 
       expand.commit();
       tx.commit();
