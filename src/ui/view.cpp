@@ -197,11 +197,13 @@ Rect View::viewportBounds() const
 // static
 View* View::getView(const Widget* widget)
 {
-  if ((widget->parent()) && (widget->parent()->type() == kViewViewportWidget) &&
-      (widget->parent()->parent()) && (widget->parent()->parent()->type() == kViewWidget))
-    return static_cast<View*>(widget->parent()->parent());
-  else
-    return 0;
+  Widget* p = const_cast<Widget*>(widget);
+  while (p) {
+    if (p->type() == kViewWidget)
+      return static_cast<View*>(p);
+    p = p->parent();
+  }
+  return nullptr;
 }
 
 void View::scrollByMessage(const Widget* widget, Message* message, std::optional<int> multiplier)
