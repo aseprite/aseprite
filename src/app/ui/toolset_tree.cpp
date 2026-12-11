@@ -226,7 +226,7 @@ bool ToolsetTree::onProcessMessage(Message* msg)
         auto* target = nodeAtY(offsetPos.y, &targetNodeY);
         const bool dragIsGroup = (m_dragNode->parent() == root());
         const bool dragIsTool = !dragIsGroup;
-        const bool targetIsGroup = target && (target->parent() == root());
+        const bool targetIsGroup = (target != nullptr) && (target->parent() == root());
 
         if (target && target != m_dragNode && (dragIsTool || targetIsGroup)) {
           m_dropTarget = target;
@@ -304,15 +304,8 @@ bool ToolsetTree::onProcessMessage(Message* msg)
           }
         }
 
-        if (dragIsTool) {
-          if (!oldParent->hasChildren()) {
-            oldParent->parent()->removeChild(oldParent);
-            delete oldParent;
-          }
-          else {
-            oldParent->setIcon(oldParent->firstChild()->icon());
-          }
-        }
+        if (dragIsTool)
+          removeGroupIfEmpty(oldParent);
 
         setSelected(m_dragNode, true);
         if (auto* view = View::getView(this))
@@ -524,6 +517,8 @@ void ToolsetTree::onSizeHint(SizeHintEvent& ev)
 
 void ToolsetTree::removeGroupIfEmpty(TreeNode* group)
 {
+  if (!group)
+    return;
   if (!group->hasChildren()) {
     group->parent()->removeChild(group);
     delete group;
