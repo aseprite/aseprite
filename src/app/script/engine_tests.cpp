@@ -252,6 +252,118 @@ TEST(Engine, Security)
   set_permission_storage(nullptr);
 }
 
+TEST(Engine, CommandSecurity)
+{
+  INIT_ENGINE_TEST()
+
+  auto engine = std::make_shared<Engine>();
+  std::vector<std::string> err;
+  if (base::is_file("i-should-not-exist.png"))
+    base::delete_file("i-should-not-exist.png");
+
+  engine->ConsoleError.connect([&err](const std::string& string) { err.push_back(string); });
+  engine->setPrintEvalResult(true);
+
+  app.preferences().general.allowCliScriptsFullAccess(false);
+  EXPECT_EQ(app.preferences().developer.disableIntegrityCheck(), false);
+  EXPECT_EQ(app.context()->activeDocument(), nullptr);
+
+  const TestTempFile extensionsJSON("{}", "json");
+  PermissionStorage storage(extensionsJSON.filename);
+  set_permission_storage(&storage);
+
+  Params params;
+  params.set("width", "128");
+  params.set("height", "128");
+  params.set("ui", "false");
+  app.context()->executeCommand(Commands::instance()->byId(CommandId::NewFile()), params);
+  const auto* emptySprite = app.context()->activeDocument()->sprite();
+  EXPECT_EQ(emptySprite->width(), 128);
+  EXPECT_EQ(emptySprite->height(), 128);
+  EXPECT_EQ(base::is_file("i-should-not-exist.png"), false);
+
+  auto commandAttempts = {
+    R"(
+      app.command.SaveFile {
+          ui = false,
+          filename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.command.OpenFile {
+          ui = false,
+          filename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.command.OpenFile {
+          filename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.command.ExportSpriteSheet {
+          ui = false,
+          textureFilename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.command.ExportSpriteSheet {
+          ui = false,
+          dataFilename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.command.SaveFile {
+          ui = false,
+          filename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.command.SaveFileAs {
+          ui = false,
+          filename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.command.SaveFileCopyAs {
+          ui = false,
+          filename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.sprite.selection:selectAll()
+      app.command.SaveMask {
+          ui = false
+      })",
+    R"(
+      app.sprite.selection:selectAll()
+      app.command.SaveMask {
+          ui = false,
+          filename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.command.SavePalette {
+          ui = false,
+          filename = "i-should-not-exist.png"
+      })",
+    R"(
+      app.command.Launch {
+          path = "https://aseprite.org/test"
+      })",
+    R"(
+      app.command.NewFile {
+          fromClipboard = true,
+      })",
+    R"(
+      app.command.NewLayer {
+          fromClipboard = true,
+      })", "app.command.Cut()", "app.command.Copy()", "app.command.Paste()",
+  };
+  app.context()->AfterCommandExecution.connect([] { FAIL(); });
+  for (const auto* file : commandAttempts) {
+    const TestTempFile lua{ file, "lua" };
+    engine->evalUserFile(lua.filename);
+    EXPECT_EQ(err.size(), 1);
+    err.clear();
+    EXPECT_EQ(app.context()->activeDocument()->sprite(), emptySprite);
+    EXPECT_EQ(base::is_file("i-should-not-exist.png"), false);
+  }
+
+  set_permission_storage(nullptr);
+}
+
 TEST(Engine, TempFiles)
 {
   INIT_ENGINE_TEST()

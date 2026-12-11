@@ -973,7 +973,7 @@ void Engine::accessGate(const Permission permission, const std::string& match)
 {
   if (permission_supports_matching(permission) && match.empty()) {
     // Ideally we won't be calling this with an empty match, but just in case we error out.
-    luaL_error(L, "invalid argument");
+    luaL_error(L, "invalid argument for permission gate");
   }
 
   if (!requestAccess(permission, match)) {
