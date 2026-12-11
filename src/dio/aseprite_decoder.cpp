@@ -722,19 +722,15 @@ void read_compressed_image_templ(FileInterface* f,
   int y = 0;
 
   while (true) {
-    size_t input_bytes;
-
-    if (f->tell() + compressed.size() > chunk_end) {
-      input_bytes = chunk_end - f->tell(); // Remaining bytes
-      ASSERT(input_bytes < compressed.size());
-
-      if (input_bytes == 0)
-        break; // Done, we consumed all chunk
+    const size_t pos = f->tell();
+    if (pos > chunk_end) {
+      delegate->error("Error: Compressed image data starts outside the chunk");
+      break;
     }
-    else {
-      input_bytes = compressed.size();
-    }
+    if (pos == chunk_end)
+      break;
 
+    const size_t input_bytes = std::min(compressed.size(), chunk_end - pos);
     size_t bytes_read = f->readBytes(&compressed[0], input_bytes);
 
     // Error reading "input_bytes" bytes, broken file? chunk without
@@ -1299,7 +1295,11 @@ Tileset* AsepriteDecoder::readTilesetChunk(Sprite* sprite,
     if (ntiles > 0) {
       const size_t dataSize = read32(); // Size of compressed data
       const size_t dataBeg = tell();
-      const size_t dataEnd = std::min(dataBeg + dataSize, chunk_end);
+      if (!ok() || dataBeg > chunk_end || dataSize > chunk_end - dataBeg) {
+        delegate()->error("Error: Compressed tileset data exceeds chunk bounds");
+        return nullptr;
+      }
+      const size_t dataEnd = dataBeg + dataSize;
 
       base::buffer compressed;
       if (delegate()->cacheCompressedTilesets() && dataSize > 0) {
