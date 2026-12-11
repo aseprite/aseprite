@@ -32,8 +32,8 @@ void EngineManager::runUserScript(const std::string& filename, const Params& par
     engine = it->second;
   }
 
-  engine->evalUserFile(filename, params);
-  if (!engine->hasLingeringObjects())
+  const bool result = engine->evalUserFile(filename, params);
+  if (!result || !engine->hasLingeringObjects())
     manager->m_engines.erase(it);
 }
 
