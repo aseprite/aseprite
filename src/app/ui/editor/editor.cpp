@@ -64,7 +64,6 @@
 #include "doc/mask_boundaries.h"
 #include "doc/slice.h"
 #include "fmt/format.h"
-#include "gfx/rect_io.h"
 #include "os/color_space.h"
 #include "os/sampling.h"
 #include "os/surface.h"
@@ -2368,6 +2367,13 @@ bool Editor::onProcessMessage(Message* msg)
       if (m_sprite) {
         EditorStatePtr holdState(m_state);
         return m_state->onTouchMagnify(this, static_cast<TouchMessage*>(msg));
+      }
+      break;
+
+    case kTouchRotateMessage:
+      if (m_sprite) {
+        EditorStatePtr holdState(m_state);
+        return m_state->onTouchRotate(this, static_cast<TouchMessage*>(msg));
       }
       break;
 

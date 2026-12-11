@@ -615,7 +615,17 @@ void Manager::generateMessagesFromOSEvents()
         handleTouchMagnify(display,
                            osEvent.position(),
                            osEvent.modifiers(),
-                           osEvent.magnification());
+                           osEvent.magnification(),
+                           osEvent.phase());
+        break;
+      }
+
+      case os::Event::TouchRotate: {
+        handleTouchRotate(display,
+                          osEvent.position(),
+                          osEvent.modifiers(),
+                          osEvent.rotation(),
+                          osEvent.phase());
         break;
       }
 
@@ -750,11 +760,30 @@ void Manager::handleMouseWheel(Display* display,
 void Manager::handleTouchMagnify(Display* display,
                                  const gfx::Point& mousePos,
                                  const KeyModifiers modifiers,
-                                 const double magnification)
+                                 const double magnification,
+                                 const TouchMessage::Phase phase)
 {
   Widget* widget = (capture_widget ? capture_widget : mouse_widget);
   if (widget) {
-    Message* msg = new TouchMessage(kTouchMagnifyMessage, modifiers, mousePos, magnification);
+    Message* msg =
+      new TouchMessage(kTouchMagnifyMessage, modifiers, mousePos, magnification, phase);
+
+    msg->setDisplay(display);
+    msg->setRecipient(widget);
+
+    enqueueMessage(msg);
+  }
+}
+
+void Manager::handleTouchRotate(Display* display,
+                                const gfx::Point& mousePos,
+                                const KeyModifiers modifiers,
+                                const double rotation,
+                                const TouchMessage::Phase phase)
+{
+  Widget* widget = (capture_widget ? capture_widget : mouse_widget);
+  if (widget) {
+    Message* msg = new TouchMessage(kTouchRotateMessage, modifiers, mousePos, rotation, phase);
 
     msg->setDisplay(display);
     msg->setRecipient(widget);
