@@ -39,6 +39,7 @@ public:
   std::set<LangInfo> availableLanguages() const;
   std::string currentLanguage() const;
   void setCurrentLanguage(const std::string& langId);
+  void reloadLanguage() { loadLanguage(currentLanguage()); }
 
   void logError(const char* id, const char* error) const;
 
@@ -63,7 +64,7 @@ public:
   obs::signal<void()> LanguageChange;
 
 private:
-  void loadLanguage(const std::string& langId);
+  void loadLanguage(const std::string& langId, const bool loadFromExtensions = true);
   void loadStringsFromDataDir(const std::string& langId);
   void loadStringsFromExtension(const std::string& langId);
   void loadStringsFromFile(const std::string& fn);
