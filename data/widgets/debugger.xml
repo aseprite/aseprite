@@ -2,18 +2,19 @@
 <!-- Copyright (C) 2026-present by Igara Studio S.A. -->
 <gui>
 <window id="debugger" text="@.title">
-  <vbox>
+  <vbox expansive="true">
     <hbox childspacing="1">
       <label text="@.connect_using" /><link text="@.vscode" url="https://github.com/aseprite/aseprite-vscode-debugger" />
     </hbox>
     <label text="@.or_compatible" />
     <separator text="@.configuration" horizontal="true" />
-    <hbox>
+    <hbox expansive="true">
       <label text="@.address" for="address_entry" />
-      <entry id="address_entry" maxsize="45" />
+      <entry id="address_entry" maxsize="256" expansive="true" />
       <label text="@.port" for="port_entry" />
       <entry id="port_entry" maxsize="5" />
     </hbox>
+    <boxfiller />
     <separator horizontal="true" />
     <hbox>
       <link text="@.help" url="https://www.aseprite.org/docs/debugger/" />

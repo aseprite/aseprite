@@ -3,24 +3,25 @@
 <!-- Copyright (C) 2015-2018 by David Capello -->
 <gui>
 <window id="paste_text" text="@.title">
-  <grid columns="2">
-    <label text="@.text" for="user_text" />
-    <entry expansive="true" maxsize="256" minwidth="256" id="user_text" magnet="true" cell_align="horizontal" />
+  <vbox expansive="true">
+    <grid columns="2" expansive="true">
+      <label text="@.text" for="user_text" />
+      <entry expansive="true" maxsize="256" minwidth="256" id="user_text" magnet="true" cell_align="horizontal" />
 
-    <label text="@.font" for="font_face" />
-    <font id="font_face" cell_align="horizontal" />
+      <label text="@.font" for="font_face" />
+      <font id="font_face" cell_align="horizontal" />
 
-    <label text="@.color" for="font_color" />
+      <label text="@.color" for="font_color" />
+      <colorpicker id="font_color" cell_align="horizontal" />
+    </grid>
+    <boxfiller />
     <hbox>
-      <colorpicker id="font_color" />
+      <boxfiller />
+      <hbox homogeneous="true">
+        <button text="@general.ok" closewindow="true" id="ok" magnet="true" minwidth="60" />
+        <button text="@general.cancel" closewindow="true" />
+      </hbox>
     </hbox>
-
-    <separator horizontal="true" cell_hspan="2" />
-
-    <box horizontal="true" homogeneous="true" cell_hspan="2" cell_align="right">
-      <button text="@general.ok" closewindow="true" id="ok" magnet="true" minwidth="60" />
-      <button text="@general.cancel" closewindow="true" />
-    </box>
-  </grid>
+  </vbox>
 </window>
 </gui>

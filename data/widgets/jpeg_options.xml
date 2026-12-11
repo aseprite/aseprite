@@ -2,13 +2,13 @@
 <!-- Copyright (C) 2001-2018 by David Capello -->
 <gui>
 <window id="jpeg_options" text="@.title">
-  <grid columns="2">
-    <label text="@.quality" for="quality" />
-    <slider min="0" max="10" id="quality" cell_align="horizontal" width="128" />
-
-    <separator horizontal="true" cell_hspan="2" />
-
-    <hbox cell_hspan="2">
+  <vbox expansive="true">
+    <grid columns="2">
+      <label text="@.quality" for="quality" />
+      <slider min="0" max="10" id="quality" cell_align="horizontal" width="128" />
+    </grid>
+    <boxfiller />
+    <hbox>
       <check text="@general.dont_show" id="dont_show" tooltip="@general.dont_show_tooltip" />
       <boxfiller />
       <hbox homogeneous="true">
@@ -16,6 +16,6 @@
         <button text="@general.cancel" closewindow="true" />
       </hbox>
     </hbox>
-  </grid>
+  </vbox>
 </window>
 </gui>

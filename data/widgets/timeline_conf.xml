@@ -59,7 +59,6 @@
     </hbox>
   </grid>
 
-  <separator horizontal="true" />
   <hbox>
     <boxfiller />
     <button id="defaults" text="@.set_as_defaults" />

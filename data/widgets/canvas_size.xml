@@ -45,7 +45,6 @@
 
     <check id="trim" text="@.trim" tooltip="@.trim_tooltip" />
 
-    <separator horizontal="true" />
     <hbox>
       <boxfiller />
       <hbox homogeneous="true">
