@@ -43,6 +43,9 @@ public:
   // Directly attaches this node, does not touch the parent
   void attachTo(TreeNode* parent, TreeNode* prev, TreeNode* next);
   void addChild(TreeNode* child);
+  void removeChild(TreeNode* child);
+  void insertChildBefore(TreeNode* child, TreeNode* before);
+  void insertChildAfter(TreeNode* child, TreeNode* after);
 
   TreeNode* nextInTree() const;
   TreeNode* prevInTree() const;
@@ -56,12 +59,21 @@ public:
   TreeNode* firstChild() const { return m_firstChild; }
   TreeNode* lastChild() const { return m_lastChild; }
 
+  bool isVisible() const { return m_visible; }
+  void setVisible(bool visible) { m_visible = visible; }
+
+  const std::string& id() const { return m_id; }
+  void setId(const std::string& id) { m_id = id; }
+
   bool keyDown(const KeyMessage* message) { return onKeyDown(message); };
 
 protected:
   virtual void onToggleCollapse() { m_collapsed = !m_collapsed; };
   virtual bool onHasChildren() const { return m_firstChild != nullptr; }
   virtual bool onKeyDown(const KeyMessage*) { return false; }
+
+  TreeNode* m_firstChild;
+  TreeNode* m_lastChild;
 
 private:
   void setNext(TreeNode* next) { m_next = next; }
@@ -73,11 +85,11 @@ private:
   bool m_collapsed;
   text::TextBlobRef m_blob;
 
+  std::string m_id;
   TreeNode* m_parent;
   TreeNode* m_prev;
   TreeNode* m_next;
-  TreeNode* m_firstChild;
-  TreeNode* m_lastChild;
+  bool m_visible = true;
 };
 
 class Tree : public Widget {
@@ -90,6 +102,12 @@ public:
 
   void setSelected(TreeNode* node, bool scrollToNode = false);
   TreeNode* selected() const { return m_selected; }
+
+  bool coloredIcons() const { return m_coloredIcons; }
+  void setColoredIcons(bool colored) { m_coloredIcons = colored; }
+
+  bool showRoot() const { return m_showRoot; }
+  void setShowRoot(bool show);
 
   obs::signal<void()> Change;
   obs::signal<void()> DoubleClickItem;
@@ -105,15 +123,22 @@ protected:
   virtual bool onKeyDown(const KeyMessage* keyMsg);
   virtual void toggleCollapse(TreeNode* node, bool recursive = false);
 
+  int nodeHeight(const TreeNode* node) const;
+
+  TreeNode* firstNode() const;
+  int displayDepth(const TreeNode* node) const;
+
 private:
   void selectLast();
-  int nodeHeight(const TreeNode* node) const;
 
   std::unique_ptr<TreeNode> m_root;
   TreeNode* m_selected;
 
   InlineSearch m_inline;
   std::unique_ptr<AppTooltipManager> m_tooltipManager;
+
+  bool m_coloredIcons = false;
+  bool m_showRoot = true;
 
   struct {
     int rowHeight = 0;
