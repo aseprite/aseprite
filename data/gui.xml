@@ -1204,6 +1204,8 @@
     </menu>
 
     <menu id="document_tab_popup_menu">
+      <item command="SpriteProperties" text="@main_menu.sprite_properties" group="sprite_properties" />
+      <separator />
       <item command="CloseFile" text="@tab_popup_menu.close" group="document_tab_close" />
       <item command="DuplicateView" text="@.duplicate_view" group="document_tab_view" />
       <separator />
