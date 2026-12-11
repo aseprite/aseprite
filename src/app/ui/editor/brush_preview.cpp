@@ -421,21 +421,6 @@ void BrushPreview::show(const gfx::Point& screenPos)
       }
     }
 
-    // Add an extra pixel when zoom < 100% to avoid leaving a trail
-    // when moving the cursor. Same for zoom > 100%, we can add an
-    // extra pixel if we are in an irregular zoom level.
-    gfx::Size extra;
-    if (proj.scaleX() >= 1.0)
-      extra.w = std::ceil(proj.applyX(1.0)) - proj.applyX(1);
-    else
-      extra.w = std::ceil(proj.removeX(1));
-    if (proj.scaleY() >= 1.0)
-      extra.h = std::ceil(proj.applyY(1.0)) - proj.applyY(1);
-    else
-      extra.h = std::ceil(proj.removeY(1));
-    extraCelBoundsInCanvas.enlargeXW(extra.w);
-    extraCelBoundsInCanvas.enlargeYH(extra.h);
-
     document->notifySpritePixelsModified(sprite,
                                          gfx::Region(m_lastBounds = extraCelBoundsInCanvas),
                                          m_lastFrame = site.frame());
