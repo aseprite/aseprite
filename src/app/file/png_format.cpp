@@ -60,6 +60,15 @@ FileFormat* CreatePngFormat()
 
 static void report_png_error(png_structp png, png_const_charp error)
 {
+  ASSERT(error);
+  if (!error)
+    return;
+
+  // This is a common error for macOS screenshots now.
+  // See https://github.com/pnggroup/libpng/issues/945
+  if (std::strcmp(error, "iCCP: extra compressed data") == 0)
+    return;
+
   ((FileOp*)png_get_error_ptr(png))->setError("libpng: %s\n", error);
 }
 
