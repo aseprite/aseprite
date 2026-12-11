@@ -23,14 +23,17 @@ jobs:
       with:
         submodules: 'recursive'
     - name: Install Dependencies
-      if: runner.os == 'Linux'
       shell: bash
       run: |
-        sudo apt-get update -qq
-        sudo apt-get install -y \
-          libpixman-1-dev libfreetype6-dev libharfbuzz-dev zlib1g-dev \
-          libx11-dev libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev \
-          libfontconfig1-dev
+        if [[ "${{ runner.os }}" == "Windows" ]] ; then
+          choco install unzip -y
+        elif [[ "${{ runner.os }}" == "Linux" ]] ; then
+          sudo apt-get update -qq
+          sudo apt-get install -y \
+            libpixman-1-dev libfreetype6-dev libharfbuzz-dev zlib1g-dev \
+            libx11-dev libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev \
+            libfontconfig1-dev
+        fi
     - name: Install Skia
       if: ${{ matrix.ui == 'gui' }}
       shell: bash
