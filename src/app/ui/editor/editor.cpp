@@ -3333,13 +3333,22 @@ void Editor::invalidateCanvasRegion(const gfx::Region& updateRegion)
   if (m_renderEngine)
     m_renderEngine->invalidateRenderCache(this, updateRegion);
 
+  // Expand/duplicate the region by tiled-mode (on each axis).
   gfx::Region updateRegionExt = updateRegion;
   expandRegionByTiledMode(updateRegionExt);
 
   // Convert canvas coordinates to screen
   gfx::Region screenRegion;
-  for (const gfx::Rect& rc : updateRegionExt)
-    screenRegion |= gfx::Region(editorToScreen(rc, EditorCoord::OnScreen));
+  for (gfx::Rect rc : updateRegionExt) {
+    // Add an extra "screen pixel" (removing projection) to avoid
+    // leaving a trail when moving the cursor.
+    gfx::Size extra(std::ceil(m_proj.removeX(1.0)), std::ceil(m_proj.removeY(1.0)));
+    rc.enlargeXW(extra.w);
+    rc.enlargeYH(extra.h);
+
+    const gfx::Rect screenRc = editorToScreen(rc);
+    screenRegion |= gfx::Region(screenRc);
+  }
 
   invalidateRegion(screenRegion);
 }
