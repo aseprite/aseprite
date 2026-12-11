@@ -42,6 +42,7 @@ public:
 
   bool onMouseWheel(Editor* editor, ui::MouseMessage* msg) override;
   bool onTouchMagnify(Editor* editor, ui::TouchMessage* msg) override;
+  bool onTouchRotate(Editor* editor, ui::TouchMessage* msg) override;
   bool onSetCursor(Editor* editor, const gfx::Point& mouseScreenPos) override;
   void onBeforeRemoveLayer(Editor* editor) override;
 
@@ -85,6 +86,11 @@ private:
 
   mutable doc::LayerList m_browsableLayers;
   tools::Tool* m_tool = nullptr;
+
+  gfx::Point m_startScreenPos;
+  gfx::PointF m_startSpritePos;
+  double m_startAngle = 0.0;
+  double m_angle = 0.0;
 };
 
 } // namespace app

@@ -64,7 +64,6 @@
 #include "doc/mask_boundaries.h"
 #include "doc/slice.h"
 #include "fmt/format.h"
-#include "gfx/rect_io.h"
 #include "os/color_space.h"
 #include "os/sampling.h"
 #include "os/surface.h"
@@ -1156,22 +1155,27 @@ void Editor::drawGrid(Graphics* g,
   gfx::Color grid_color = color_utils::color_for_ui(color);
   grid_color =
     gfx::rgba(gfx::getr(grid_color), gfx::getg(grid_color), gfx::getb(grid_color), alpha);
+  Paint grid_paint;
+  grid_paint.color(grid_color);
+  grid_paint.antialias(true);
 
   // Draw horizontal lines
-  int x1 = spriteBounds.x;
-  int y1 = gridF.y;
-  int x2 = spriteBounds.x + spriteBounds.w;
-  int y2 = spriteBounds.y + spriteBounds.h;
+  float x1 = spriteBounds.x;
+  float y1 = gridF.y;
+  float x2 = spriteBounds.x + spriteBounds.w;
+  float y2 = spriteBounds.y + spriteBounds.h;
 
-  for (double c = y1; c <= y2; c += gridF.h)
-    g->drawHLine(grid_color, x1, c, spriteBounds.w);
+  for (float c = y1; c <= y2; c += gridF.h) {
+    g->drawLine(gfx::PointF(x1, c - 0.5), gfx::PointF(x1 + spriteBounds.w, c - 0.5), grid_paint);
+  }
 
   // Draw vertical lines
   x1 = gridF.x;
   y1 = spriteBounds.y;
 
-  for (double c = x1; c <= x2; c += gridF.w)
-    g->drawVLine(grid_color, c, y1, spriteBounds.h);
+  for (float c = x1; c <= x2; c += gridF.w) {
+    g->drawLine(gfx::PointF(c - 0.5, y1), gfx::PointF(c - 0.5, y1 + spriteBounds.h), grid_paint);
+  }
 }
 
 void Editor::drawSlices(ui::Graphics* g)
@@ -2366,6 +2370,13 @@ bool Editor::onProcessMessage(Message* msg)
       }
       break;
 
+    case kTouchRotateMessage:
+      if (m_sprite) {
+        EditorStatePtr holdState(m_state);
+        return m_state->onTouchRotate(this, static_cast<TouchMessage*>(msg));
+      }
+      break;
+
     case kKeyDownMessage:
       // Switch renderer
       if (App::instance()->isDevMode() && handleDevModeKeys(static_cast<KeyMessage*>(msg)))
@@ -3328,13 +3339,22 @@ void Editor::invalidateCanvasRegion(const gfx::Region& updateRegion)
   if (m_renderEngine)
     m_renderEngine->invalidateRenderCache(this, updateRegion);
 
+  // Expand/duplicate the region by tiled-mode (on each axis).
   gfx::Region updateRegionExt = updateRegion;
   expandRegionByTiledMode(updateRegionExt);
 
   // Convert canvas coordinates to screen
   gfx::Region screenRegion;
-  for (const gfx::Rect& rc : updateRegionExt)
-    screenRegion |= gfx::Region(editorToScreen(rc, EditorCoord::OnScreen));
+  for (gfx::Rect rc : updateRegionExt) {
+    // Add an extra "screen pixel" (removing projection) to avoid
+    // leaving a trail when moving the cursor.
+    gfx::Size extra(std::ceil(m_proj.removeX(1.0)), std::ceil(m_proj.removeY(1.0)));
+    rc.enlargeXW(extra.w);
+    rc.enlargeYH(extra.h);
+
+    const gfx::Rect screenRc = editorToScreen(rc);
+    screenRegion |= gfx::Region(screenRc);
+  }
 
   invalidateRegion(screenRegion);
 }
