@@ -191,8 +191,14 @@ private:
                         bool preciseWheel);
   void handleTouchMagnify(Display* display,
                           const gfx::Point& mousePos,
-                          const KeyModifiers modifiers,
-                          const double magnification);
+                          KeyModifiers modifiers,
+                          double magnification,
+                          TouchMessage::Phase phase);
+  void handleTouchRotate(Display* display,
+                         const gfx::Point& mousePos,
+                         KeyModifiers modifiers,
+                         double rotation,
+                         TouchMessage::Phase phase);
   bool handleWindowZOrder();
   void updateMouseWidgets(const gfx::Point& mousePos, Display* display);
   void allowCapture(Widget* widget);
