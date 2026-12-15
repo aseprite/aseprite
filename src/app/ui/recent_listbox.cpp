@@ -187,18 +187,7 @@ protected:
     if (!wasDragged())
       return;
 
-    if (inside) {
-      // Pin all elements to keep the order
-      const auto& children = parent()->children();
-      for (auto it = children.rbegin(), end = children.rend(); it != end; ++it) {
-        if (this == *it) {
-          for (; it != end; ++it)
-            static_cast<RecentFileItem*>(*it)->pin();
-          break;
-        }
-      }
-    }
-    else {
+    if (!inside) {
       setVisible(false);
       parent()->layout();
     }
