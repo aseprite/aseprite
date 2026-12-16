@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2019-2025  Igara Studio S.A.
+// Copyright (C) 2019-present  Igara Studio S.A.
 //
 // This program is distributed under the terms of
 // the End-User License Agreement for Aseprite.
@@ -26,14 +26,34 @@ namespace app {
 
 using namespace ui;
 
-FilenameField::FilenameButton::FilenameButton(const std::string& text) : ButtonSet(1)
+FilenameField::FilenameButtons::FilenameButtons(const Type type)
+  : ButtonSet(2, (type == EntryAndButton))
+  , m_type(type)
 {
-  addItem(text);
+  auto* theme = skin::SkinTheme::get(this);
+  if (m_type == EntryAndButton)
+    addItem(theme->parts.folderIconSmall(), theme->styles.palButton());
+  else {
+    addItem(Strings::select_file_text());
+  }
+  addItem(theme->parts.listView(), theme->styles.palButton(), ui::VERTICAL);
+
+  setMinSize(gfx::Size(0, theme->dimensions.colorBarButtonsHeight()));
+}
+
+void FilenameField::FilenameButtons::onInitTheme(ui::InitThemeEvent& ev)
+{
+  ButtonSet::onInitTheme(ev);
+
+  auto* theme = skin::SkinTheme::get(this);
+  if (m_type == EntryAndButton)
+    getItem(0)->setIcon(theme->parts.folderIconSmall());
+  getItem(1)->setIcon(theme->parts.listView());
 }
 
 FilenameField::FilenameField(const Type type, const std::string& pathAndFilename)
   : m_entry(type == EntryAndButton ? new ui::Entry(1024, "") : nullptr)
-  , m_button(type == EntryAndButton ? Strings::select_file_browse() : Strings::select_file_text())
+  , m_buttons(type)
   , m_askOverwrite(true)
 {
   m_pathBase = std::string();
@@ -44,18 +64,22 @@ FilenameField::FilenameField(const Type type, const std::string& pathAndFilename
     addChild(m_entry);
   }
   else {
-    m_button.setExpansive(true);
+    m_buttons.setExpansive(true);
   }
-  addChild(&m_button);
+  addChild(&m_buttons);
 
   setFilename(pathAndFilename);
 
   if (m_entry)
     m_entry->Change.connect([this] { setFilename(updatedFilename()); });
 
-  m_button.ItemChange.connect([this](ButtonSet::Item* item) {
-    m_button.setSelectedItem(nullptr);
-    onBrowse();
+  m_buttons.ItemChange.connect([this](ButtonSet::Item*) {
+    int i = m_buttons.selectedItem();
+    m_buttons.setSelectedItem(nullptr);
+    switch (i) {
+      case 0: onBrowse(); break;
+      case 1: onPopupMenu(); break;
+    }
   });
   initTheme();
 
@@ -77,7 +101,7 @@ std::string FilenameField::updatedFilename() const
 {
   std::string result;
   if (!m_entry)
-    result = (m_button.text().empty() ? m_path : fullFilename());
+    result = (m_buttons.text().empty() ? m_path : fullFilename());
   else
     result = (m_editFullPath ? m_entry->text() : base::join_path(m_path, m_entry->text()));
 
@@ -103,7 +127,16 @@ void FilenameField::onSetEditFullPath()
 
 void FilenameField::onBrowse()
 {
-  const gfx::Rect bounds = m_button.bounds();
+  const std::string fn = SelectOutputFile();
+  if (!fn.empty()) {
+    setFilename(fn);
+    m_askOverwrite = false; // Already asked in file selector
+  }
+}
+
+void FilenameField::onPopupMenu()
+{
+  const gfx::Rect bounds = m_buttons.bounds();
 
   ui::Menu menu;
   ui::MenuItem choose(Strings::select_file_choose());
@@ -121,13 +154,7 @@ void FilenameField::onBrowse()
     addFoldersToMenu(&menu, recent->recentFolders(), Strings::file_selector_recent_folders());
   }
 
-  choose.Click.connect([this] {
-    std::string fn = SelectOutputFile();
-    if (!fn.empty()) {
-      setFilename(fn);
-      m_askOverwrite = false; // Already asked in file selector
-    }
-  });
+  choose.Click.connect([this] { onBrowse(); });
   relative.Click.connect([this] { setEditFullPath(false); });
   absolute.Click.connect([this] { setEditFullPath(true); });
 
@@ -183,7 +210,7 @@ bool FilenameField::onProcessMessage(ui::Message* msg)
         if (m_entry)
           m_entry->requestFocus();
         else
-          m_button.requestFocus();
+          m_buttons.requestFocus();
       }
       break;
   }
@@ -206,9 +233,9 @@ void FilenameField::updateWidgets()
   if (m_entry)
     m_entry->setText(displayedFilename());
   else if (m_file.empty())
-    m_button.getItem(0)->setText(Strings::select_file_text());
+    m_buttons.getItem(0)->setText(Strings::select_file_text());
   else
-    m_button.getItem(0)->setText(displayedFilename());
+    m_buttons.getItem(0)->setText(displayedFilename());
 
   Change();
 }
