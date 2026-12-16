@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2019-2025  Igara Studio S.A.
+// Copyright (C) 2019-present  Igara Studio S.A.
 //
 // This program is distributed under the terms of
 // the End-User License Agreement for Aseprite.
@@ -41,7 +41,7 @@ public:
   void setReadOnly(bool readOnly)
   {
     m_entry->setReadOnly(readOnly);
-    m_button.setEnabled(!readOnly);
+    m_buttons.setEnabled(!readOnly);
   }
   bool isReadOnly() const { return m_entry->isReadOnly(); }
   void onUpdateText();
@@ -55,14 +55,21 @@ protected:
   void onSetEditFullPath();
 
 private:
-  class FilenameButton : public ButtonSet {
+  class FilenameButtons : public ButtonSet {
   public:
-    FilenameButton(const std::string& text);
+    FilenameButtons(Type type);
+
+  protected:
+    void onInitTheme(ui::InitThemeEvent& ev) override;
+
+  private:
+    Type m_type;
   };
 
   void setEditFullPath(const bool on);
   void updateWidgets();
   void onBrowse();
+  void onPopupMenu();
   std::string updatedFilename() const;
   void addFoldersToMenu(ui::Menu* menu,
                         const base::paths& folders,
@@ -73,7 +80,7 @@ private:
   std::string m_file;
   std::string m_docFilename;
   ui::Entry* m_entry;
-  FilenameButton m_button;
+  FilenameButtons m_buttons;
   bool m_editFullPath;
   bool m_askOverwrite;
 
