@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2019-2023  Igara Studio S.A.
+// Copyright (C) 2019-present  Igara Studio S.A.
 // Copyright (C) 2001-2018  David Capello
 //
 // This program is distributed under the terms of
@@ -45,8 +45,13 @@ SelectBoxState::SelectBoxState(SelectBoxDelegate* delegate, const gfx::Rect& rc,
 
 SelectBoxState::~SelectBoxState()
 {
-  ContextBar* contextBar = App::instance()->contextBar();
-  contextBar->updateForActiveTool();
+  if (ContextBar* ctxBar = App::instance()->contextBar())
+    ctxBar->updateForActiveTool();
+}
+
+void SelectBoxState::resetDelegate()
+{
+  m_delegate = nullptr;
 }
 
 SelectBoxState::Flags SelectBoxState::getFlags()
@@ -589,8 +594,9 @@ void SelectBoxState::getInvalidDecoratoredRegion(Editor* editor, gfx::Region& re
 
 void SelectBoxState::updateContextBar()
 {
-  ContextBar* contextBar = App::instance()->contextBar();
-  contextBar->updateForSelectingBox(m_delegate->onGetContextBarHelp());
+  if (ContextBar* ctxBar = App::instance()->contextBar()) {
+    ctxBar->updateForSelectingBox(m_delegate ? m_delegate->onGetContextBarHelp() : std::string());
+  }
 }
 
 Ruler& SelectBoxState::oppositeRuler(const int rulerIndex)

@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2019-2024  Igara Studio S.A.
+// Copyright (C) 2019-present  Igara Studio S.A.
 // Copyright (C) 2001-2018  David Capello
 //
 // This program is distributed under the terms of
@@ -230,15 +230,13 @@ protected:
     m_padding = getPaddingFromEntries();
 
     // Redraw new rulers position
-    if (m_editor) {
-      EditorStatePtr state = m_editor->getState();
-      SelectBoxState* boxState = dynamic_cast<SelectBoxState*>(state.get());
-      boxState->setBoxBounds(m_rect);
-      boxState->setPaddingBounds(m_padding);
+    if (m_editor && m_editorState) {
+      m_editorState->setBoxBounds(m_rect);
+      m_editorState->setPaddingBounds(m_padding);
       if (partialTilesValue())
-        boxState->setFlag(SelectBoxState::Flags::IncludePartialTiles);
+        m_editorState->setFlag(SelectBoxState::Flags::IncludePartialTiles);
       else
-        boxState->clearFlag(SelectBoxState::Flags::IncludePartialTiles);
+        m_editorState->clearFlag(SelectBoxState::Flags::IncludePartialTiles);
       m_editor->invalidate();
     }
   }
@@ -417,12 +415,12 @@ private:
       m_rect = getRectFromEntries();
       m_padding = getPaddingFromEntries();
       m_editor = Editor::activeEditor();
-      m_editorState.reset(new SelectBoxState(
+      m_editorState = std::make_shared<SelectBoxState>(
         this,
         m_rect,
         SelectBoxState::Flags(
           int(SelectBoxState::Flags::Rulers) | int(SelectBoxState::Flags::Grid) |
-          int(SelectBoxState::Flags::DarkOutside) | int(SelectBoxState::Flags::PaddingRulers))));
+          int(SelectBoxState::Flags::DarkOutside) | int(SelectBoxState::Flags::PaddingRulers)));
 
       m_editor->setState(m_editorState);
       updateGridState();
@@ -434,7 +432,7 @@ private:
     if (!m_editorState)
       return;
 
-    int flags = (int)static_cast<SelectBoxState*>(m_editorState.get())->getFlags();
+    int flags = (int)m_editorState->getFlags();
     flags = flags & ~((int)SelectBoxState::Flags::HGrid | (int)SelectBoxState::Flags::VGrid);
     switch (sheetTypeValue()) {
       case SpriteSheetType::Horizontal:
@@ -455,15 +453,19 @@ private:
         break;
     }
 
-    static_cast<SelectBoxState*>(m_editorState.get())->setFlags(SelectBoxState::Flags(flags));
+    m_editorState->setFlags(SelectBoxState::Flags(flags));
     m_editor->invalidate();
   }
 
   void releaseEditor()
   {
     if (m_editor) {
-      m_editor->backToPreviousState();
-      m_editor = NULL;
+      if (m_editorState) {
+        m_editorState->resetDelegate();
+        m_editor->backToPreviousState();
+        m_editorState.reset();
+      }
+      m_editor = nullptr;
     }
   }
 
@@ -492,7 +494,7 @@ private:
   Context* m_context;
   Doc* m_document;
   Editor* m_editor;
-  EditorStatePtr m_editorState;
+  std::shared_ptr<SelectBoxState> m_editorState;
   gfx::Rect m_rect;
   gfx::Size m_padding;
 

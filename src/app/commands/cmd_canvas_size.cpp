@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2019-2025  Igara Studio S.A.
+// Copyright (C) 2019-present  Igara Studio S.A.
 // Copyright (C) 2001-2018  David Capello
 //
 // This program is distributed under the terms of
@@ -52,11 +52,11 @@ public:
   CanvasSizeWindow(const CanvasSizeParams& params, const gfx::Rect& bounds)
     : m_editor(Editor::activeEditor())
     , m_rect(bounds)
-    , m_selectBoxState(
-        new SelectBoxState(this,
-                           m_rect,
-                           SelectBoxState::Flags(int(SelectBoxState::Flags::Rulers) |
-                                                 int(SelectBoxState::Flags::DarkOutside))))
+    , m_selectBoxState(std::make_shared<SelectBoxState>(
+        this,
+        m_rect,
+        SelectBoxState::Flags(int(SelectBoxState::Flags::Rulers) |
+                              int(SelectBoxState::Flags::DarkOutside))))
   {
     setWidth(m_rect.w);
     setHeight(m_rect.h);
@@ -81,7 +81,13 @@ public:
     updateIcons();
   }
 
-  ~CanvasSizeWindow() { m_editor->backToPreviousState(); }
+  ~CanvasSizeWindow()
+  {
+    // To avoid using this CanvasSizeWindow instance that is being destroyed.
+    m_selectBoxState->resetDelegate();
+
+    m_editor->backToPreviousState();
+  }
 
   bool pressedOk() { return closer() == ok(); }
 
@@ -210,7 +216,7 @@ private:
 
   void updateEditorBoxFromRect()
   {
-    static_cast<SelectBoxState*>(m_selectBoxState.get())->setBoxBounds(m_rect);
+    m_selectBoxState->setBoxBounds(m_rect);
 
     // Redraw new rulers position
     m_editor->invalidate();
@@ -270,7 +276,7 @@ private:
 
   Editor* m_editor;
   gfx::Rect m_rect;
-  EditorStatePtr m_selectBoxState;
+  std::shared_ptr<SelectBoxState> m_selectBoxState;
 };
 
 class CanvasSizeCommand : public CommandWithNewParams<CanvasSizeParams> {
