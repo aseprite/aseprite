@@ -48,8 +48,7 @@ jobs:
         curl --ssl-revoke-best-effort -L -o "$skia_file" "$skia_url"
         unzip "$skia_file" -d skia
     - name: ccache
-      uses: hendrikmuhs/ccache-action@v1.2.23
-      if: ${{ runner.os == 'Linux' || runner.os == 'macOS' }}
+      uses: hendrikmuhs/ccache-action@v1.2.28
       with:
         key: ${{ matrix.os }}-${{ matrix.ui }}-${{ matrix.scripting }}-${{ matrix.build_type }}
     - uses: aseprite/get-ninja@main
@@ -60,12 +59,6 @@ jobs:
     - name: Generating Makefiles
       shell: bash
       run: |
-        if [[ "${{ runner.os }}" == "Windows" ]] ; then
-          export enable_ccache=off
-        else
-          export enable_ccache=on
-        fi
-
         if [[ "${{ matrix.ui }}" == "gui" ]] ; then
           export laf_backend=skia
         else
@@ -89,7 +82,7 @@ jobs:
           -DCMAKE_OSX_DEPLOYMENT_TARGET=10.14 \
           -DENABLE_TESTS=ON \
           -DENABLE_SCRIPTING=$enable_scripting \
-          -DENABLE_CCACHE=$enable_ccache \
+          -DENABLE_CCACHE=ON \
           -DLAF_BACKEND=$laf_backend \
           -DSKIA_DIR=$(realpath skia) \
           -DSKIA_LIBRARY_DIR=$(realpath skia/out/Release-$skia_arch)
