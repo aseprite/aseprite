@@ -2292,17 +2292,26 @@ private:
         if (base::string_to_lower(ext->name()) != base::string_to_lower(info.name))
           continue;
 
-        bool isDowngrade = base::Version(info.version.c_str()) <
-                           base::Version(ext->version().c_str());
+        const base::Version incoming(info.version);
+        const base::Version existing(ext->version());
 
-        // Uninstall?
-        if (ui::Alert::show(Strings::alerts_update_extension(
-              ext->name(),
-              (isDowngrade ? Strings::alerts_update_extension_downgrade() :
-                             Strings::alerts_update_extension_upgrade()),
-              ext->version(),
-              info.version)) != 1)
-          return;
+        const bool isDowngrade = incoming < existing;
+
+        if (incoming == existing) {
+          if (ui::Alert::show(Strings::alerts_update_extension_replace(ext->name())) != 1)
+            return;
+        }
+        else {
+          if (ui::Alert::show(Strings::alerts_update_extension(
+                ext->name(),
+                isDowngrade ? Strings::alerts_update_extension_downgrade() :
+                              Strings::alerts_update_extension_upgrade(),
+                ext->version().empty() ? Strings::alerts_update_extension_unknown_version() :
+                                         ext->version(),
+                info.version.empty() ? Strings::alerts_update_extension_unknown_version() :
+                                       info.version)) != 1)
+            return;
+        }
 
         // Uninstall old version
         if (ext->canBeUninstalled()) {
