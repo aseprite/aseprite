@@ -119,6 +119,21 @@ void TreeNode::insertChildBefore(TreeNode* child, TreeNode* before)
     m_firstChild = child;
 }
 
+void TreeNode::insertChildAfter(TreeNode* child, TreeNode* after)
+{
+  if (!child || !after || after->parent() != this)
+    return;
+
+  auto* next = after->next();
+  child->attachTo(this, after, next);
+  after->setNext(child);
+
+  if (next)
+    next->setPrev(child);
+  else
+    m_lastChild = child;
+}
+
 TreeNode* TreeNode::nextInTree() const
 {
   if (!isCollapsed() && firstChild())

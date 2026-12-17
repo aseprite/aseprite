@@ -45,6 +45,7 @@ public:
   void addChild(TreeNode* child);
   void removeChild(TreeNode* child);
   void insertChildBefore(TreeNode* child, TreeNode* before);
+  void insertChildAfter(TreeNode* child, TreeNode* after);
 
   TreeNode* nextInTree() const;
   TreeNode* prevInTree() const;

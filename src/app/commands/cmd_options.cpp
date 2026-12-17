@@ -1113,7 +1113,7 @@ public:
 
   void saveToolsetLayout()
   {
-    if (!m_toolsetLayout)
+    if (!m_toolsetLayout || !m_toolsetLayout->isDirty())
       return;
 
     tinyxml2::XMLDocument doc;
@@ -1122,6 +1122,9 @@ public:
     toolsElem->SetAttribute("id", "_default_");
 
     for (auto* group = m_toolsetLayout->root()->firstChild(); group; group = group->next()) {
+      if (!group->hasChildren())
+        continue;
+
       auto* groupElem = doc.NewElement("group");
       groupElem->SetAttribute("id", group->id().c_str());
       groupElem->SetAttribute("name", group->text().c_str());
@@ -1954,6 +1957,8 @@ private:
     m_toolsetLayout = new ToolsetTree();
     m_toolsetLayout->setColoredIcons(true);
     m_toolsetLayout->setRoot(toolsetRoot);
+    for (auto* group = toolsetRoot->firstChild(); group; group = group->next())
+      m_toolsetLayout->updateGroupName(group);
     toolsetView()->attachToView(m_toolsetLayout);
   }
 

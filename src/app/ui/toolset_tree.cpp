@@ -10,6 +10,7 @@
 #include "base/string.h"
 #include "skin/skin_theme.h"
 #include "text/font_metrics.h"
+#include "ui/menu.h"
 #include "ui/message.h"
 #include "ui/paint_event.h"
 #include "ui/scale.h"
@@ -28,6 +29,41 @@ ToolsetTree::ToolsetTree() : m_dragTimer(300, this)
 {
   setShowRoot(false);
   initTheme();
+  m_rightClickConn = RightClickItem.connect(&ToolsetTree::showPopup, this);
+}
+
+TreeNode* ToolsetTree::createNewGroup()
+{
+  std::string baseName = base::string_to_upper(Strings::options_toolset_empty_group());
+  int n = 1;
+  for (bool found = true; found; ++n) {
+    found = false;
+    std::string candidateId = fmt::format("empty_group_{:02d}", n);
+    for (auto* g = firstNode(); g; g = g->next()) {
+      if (g->id() == candidateId) {
+        found = true;
+        break;
+      }
+    }
+  }
+  std::string groupName = fmt::format("{} {:02d}", baseName, n - 1);
+  auto* newGroup = new TreeNode(groupName);
+  newGroup->setId(fmt::format("empty_group_{:02d}", n - 1));
+  return newGroup;
+}
+
+void ToolsetTree::updateGroupName(TreeNode* group)
+{
+  if (!group || group->parent() != root())
+    return;
+  std::string name;
+  if (group->hasChildren())
+    name = base::string_to_upper(group->firstChild()->text()) + " " +
+           base::string_to_upper(Strings::toolset_tree_group());
+  else
+    name = base::string_to_upper(Strings::options_toolset_empty_group());
+  group->setText(name);
+  group->setTextBlob(nullptr);
 }
 
 TreeNode* ToolsetTree::nodeAtY(int y, int* outNodeY) const
@@ -91,6 +127,7 @@ bool ToolsetTree::onProcessMessage(Message* msg)
         }
 
         invalidate();
+        m_dirty = true;
         return true;
       }
       const bool handled = Tree::onProcessMessage(msg);
@@ -184,44 +221,19 @@ bool ToolsetTree::onProcessMessage(Message* msg)
           auto* targetParent = m_dropTarget->parent();
           if (targetParent) {
             if (dragIsTool && targetParent == root()) {
-              std::string baseName = base::string_to_upper(Strings::options_toolset_new_group());
-              int n = 1;
-              for (bool found; found; ++n) {
-                found = false;
-                std::string candidate = fmt::format("{} {}", baseName, n);
-                for (auto* g = firstNode(); g; g = g->next()) {
-                  if (g->text() == candidate) {
-                    found = true;
-                    break;
-                  }
-                }
-              }
-              std::string groupName = fmt::format("{} {}", baseName, n - 1);
-              std::string groupId = groupName;
-              auto* newGroup = new TreeNode(groupName);
-              newGroup->setId(groupId);
+              auto* newGroup = createNewGroup();
               newGroup->addChild(m_dragNode);
               newGroup->setIcon(m_dragNode->icon());
               if (m_dropPos == DropPos::Before)
                 targetParent->insertChildBefore(newGroup, m_dropTarget);
-              else {
-                auto* afterNext = m_dropTarget->next();
-                if (afterNext)
-                  targetParent->insertChildBefore(newGroup, afterNext);
-                else
-                  targetParent->addChild(newGroup);
-              }
+              else
+                targetParent->insertChildAfter(newGroup, m_dropTarget);
             }
             else {
               if (m_dropPos == DropPos::Before)
                 targetParent->insertChildBefore(m_dragNode, m_dropTarget);
-              else {
-                auto* afterNext = m_dropTarget->next();
-                if (afterNext)
-                  targetParent->insertChildBefore(m_dragNode, afterNext);
-                else
-                  targetParent->addChild(m_dragNode);
-              }
+              else
+                targetParent->insertChildAfter(m_dragNode, m_dropTarget);
               if (targetParent != root())
                 targetParent->setIcon(targetParent->firstChild()->icon());
             }
@@ -231,8 +243,19 @@ bool ToolsetTree::onProcessMessage(Message* msg)
         if (dragIsTool)
           removeGroupIfEmpty(oldParent);
 
+        if (m_dropPos == DropPos::Inside)
+          updateGroupName(m_dropTarget);
+        else {
+          auto* targetParent = m_dragNode->parent();
+          if (targetParent != root())
+            updateGroupName(targetParent);
+        }
+
         setSelected(m_dragNode, true);
+        if (auto* view = View::getView(this))
+          view->updateView();
         invalidate();
+        m_dirty = true;
       }
 
       m_dragCandidate = nullptr;
@@ -447,7 +470,170 @@ void ToolsetTree::removeGroupIfEmpty(TreeNode* group)
   }
   else {
     group->setIcon(group->firstChild()->icon());
+    updateGroupName(group);
   }
+}
+
+void ToolsetTree::showPopup()
+{
+  auto* node = selected();
+  if (!node)
+    return;
+
+  const bool isGroup = (node->parent() == root());
+
+  auto* group = node->parent();
+  const bool canMoveUp = isGroup ? node->prev() != nullptr : (node->prev() || group->prev());
+  const bool canMoveDown = isGroup ? node->next() != nullptr : (node->next() || group->next());
+
+  Menu menu;
+  MenuItem moveUp(Strings::toolset_tree_move_up());
+  MenuItem moveDown(Strings::toolset_tree_move_down());
+  MenuSeparator sep1;
+  MenuItem newGroup(isGroup ? Strings::toolset_tree_new_group() :
+                              Strings::toolset_tree_move_to_new_group());
+  MenuSeparator sep2;
+  MenuItem del(Strings::toolset_tree_delete());
+
+  moveUp.setEnabled(canMoveUp);
+  moveDown.setEnabled(canMoveDown);
+
+  menu.addChild(&moveUp);
+  menu.addChild(&moveDown);
+  menu.addChild(&sep1);
+  menu.addChild(&newGroup);
+  menu.addChild(&sep2);
+  menu.addChild(&del);
+
+  for (auto* item : menu.children())
+    item->processMnemonicFromText();
+
+  moveUp.Click.connect([this, node, isGroup] {
+    auto* prev = node->prev();
+    if (isGroup) {
+      ASSERT(prev);
+      root()->removeChild(node);
+      root()->insertChildBefore(node, prev);
+    }
+    else if (prev) {
+      auto* group = node->parent();
+      group->removeChild(node);
+      group->insertChildBefore(node, prev);
+      group->setIcon(group->firstChild()->icon());
+      updateGroupName(group);
+    }
+    else {
+      auto* group = node->parent();
+      ASSERT(group->prev());
+      auto* prevGroup = group->prev();
+      group->removeChild(node);
+      prevGroup->addChild(node);
+      removeGroupIfEmpty(group);
+      prevGroup->setIcon(prevGroup->firstChild()->icon());
+      updateGroupName(prevGroup);
+    }
+    setSelected(node, true);
+    if (auto* view = View::getView(this))
+      view->updateView();
+    m_dirty = true;
+    invalidate();
+  });
+
+  moveDown.Click.connect([this, node, isGroup] {
+    auto* next = node->next();
+    if (isGroup) {
+      ASSERT(next);
+      root()->removeChild(node);
+      root()->insertChildAfter(node, next);
+    }
+    else if (next) {
+      auto* group = node->parent();
+      group->removeChild(node);
+      group->insertChildAfter(node, next);
+      group->setIcon(group->firstChild()->icon());
+      updateGroupName(group);
+    }
+    else {
+      auto* group = node->parent();
+      ASSERT(group->next());
+      auto* nextGroup = group->next();
+      group->removeChild(node);
+      if (nextGroup->hasChildren())
+        nextGroup->insertChildBefore(node, nextGroup->firstChild());
+      else
+        nextGroup->addChild(node);
+      removeGroupIfEmpty(group);
+      nextGroup->setIcon(nextGroup->firstChild()->icon());
+      updateGroupName(nextGroup);
+    }
+    setSelected(node, true);
+    if (auto* view = View::getView(this))
+      view->updateView();
+    m_dirty = true;
+    invalidate();
+  });
+
+  newGroup.Click.connect([this, node, isGroup] {
+    auto* group = node->parent();
+    auto* newGrp = createNewGroup();
+
+    if (isGroup) {
+      root()->insertChildAfter(newGrp, node);
+    }
+    else {
+      group->removeChild(node);
+      newGrp->addChild(node);
+      newGrp->setIcon(node->icon());
+      root()->insertChildAfter(newGrp, group);
+
+      removeGroupIfEmpty(group);
+      updateGroupName(newGrp);
+    }
+
+    setSelected(isGroup ? newGrp : node, true);
+    if (auto* view = View::getView(this))
+      view->updateView();
+    m_dirty = true;
+    invalidate();
+  });
+
+  del.Click.connect([this, node, isGroup] {
+    TreeNode* nextSel = nullptr;
+
+    if (isGroup) {
+      nextSel = node->next();
+      if (!nextSel)
+        nextSel = node->prev();
+      root()->removeChild(node);
+      delete node;
+    }
+    else {
+      auto* group = node->parent();
+      auto* nextNode = node->next();
+      auto* prevNode = node->prev();
+
+      group->removeChild(node);
+      delete node;
+
+      if (!group->hasChildren()) {
+        nextSel = group->next();
+        if (!nextSel)
+          nextSel = group->prev();
+      }
+      else {
+        nextSel = nextNode ? nextNode : prevNode;
+      }
+      removeGroupIfEmpty(group);
+    }
+
+    setSelected(nextSel, true);
+    if (auto* view = View::getView(this))
+      view->updateView();
+    m_dirty = true;
+    invalidate();
+  });
+
+  menu.showPopup(mousePosInDisplay(), display());
 }
 
 } // namespace app
