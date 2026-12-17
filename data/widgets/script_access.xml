@@ -2,8 +2,8 @@
 <!-- Copyright (C) 2026-present  Igara Studio S.A. -->
 <!-- Copyright (C) 2018 by David Capello -->
 <gui>
-  <window id="script_access" text="@.title" minwidth="256" help="preferences#security">
-    <vbox expansive="true">
+<window id="script_access" text="@.title" minwidth="256" help="preferences#security">
+  <vbox expansive="true">
     <hbox expansive="true" childspacing="0">
       <label id="requires_preamble" />
       <link id="origin_link" tooltip="@.click_for_more" tooltip_dir="bottom" />

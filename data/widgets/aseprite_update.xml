@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2021  Igara Studio S.A. -->
 <gui>
   <window id="aseprite_update" text="@.title" minwidth="300" minheight="200">
-    <box vertical="true" expansive="true">
+    <vbox expansive="true">
       <hbox>
         <slider min="0" max="100" id="progress" cell_align="horizontal" expansive="true" readonly="true" />
       </hbox>
@@ -11,13 +11,13 @@
           <listbox id="logitems" />
         </view>
       </hbox>
-      <box horizontal="true">
-        <box horizontal="true" expansive="true" />
-        <box horizontal="true" homogeneous="true">
+      <hbox>
+        <boxfiller />
+        <hbox homogeneous="true">
           <button text="@general.ok" id="ok_button" magnet="true" minwidth="60" />
           <button text="@general.cancel" closewindow="true" />
-        </box>
-      </box>
-    </box>
+        </hbox>
+      </hbox>
+    </vbox>
   </window>
 </gui>

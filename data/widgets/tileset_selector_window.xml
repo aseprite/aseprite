@@ -3,7 +3,8 @@
 <gui>
   <window id="tileset_selector_window" text="@.title">
     <vbox>
-      <hbox id="tileset_options" />
+      <hbox expansive="true" id="tileset_options" />
+      <boxfiller />
       <hbox>
         <boxfiller />
         <hbox homogeneous="true">
