@@ -83,6 +83,57 @@ void TreeNode::addChild(TreeNode* child)
   }
 }
 
+void TreeNode::removeChild(TreeNode* child)
+{
+  if (!child || child->parent() != this)
+    return;
+
+  auto* prev = child->prev();
+  auto* next = child->next();
+
+  if (prev)
+    prev->setNext(next);
+  else
+    m_firstChild = next;
+
+  if (next)
+    next->setPrev(prev);
+  else
+    m_lastChild = prev;
+
+  child->attachTo(nullptr, nullptr, nullptr);
+}
+
+void TreeNode::insertChildBefore(TreeNode* child, TreeNode* before)
+{
+  if (!child || !before || before->parent() != this)
+    return;
+
+  auto* prev = before->prev();
+  child->attachTo(this, prev, before);
+  before->setPrev(child);
+
+  if (prev)
+    prev->setNext(child);
+  else
+    m_firstChild = child;
+}
+
+void TreeNode::insertChildAfter(TreeNode* child, TreeNode* after)
+{
+  if (!child || !after || after->parent() != this)
+    return;
+
+  auto* next = after->next();
+  child->attachTo(this, after, next);
+  after->setNext(child);
+
+  if (next)
+    next->setPrev(child);
+  else
+    m_lastChild = child;
+}
+
 TreeNode* TreeNode::nextInTree() const
 {
   if (!isCollapsed() && firstChild())
@@ -140,8 +191,33 @@ void Tree::setRoot(TreeNode* root)
   invalidate();
 }
 
+void Tree::setShowRoot(bool show)
+{
+  if (m_showRoot == show)
+    return;
+  m_showRoot = show;
+  if (!show && m_selected == m_root.get()) {
+    m_selected = nullptr;
+    Change();
+  }
+  invalidate();
+}
+
+TreeNode* Tree::firstNode() const
+{
+  return (m_showRoot || !m_root) ? m_root.get() : m_root->firstChild();
+}
+
+int Tree::displayDepth(const TreeNode* node) const
+{
+  return m_showRoot ? node->depth() : std::max(0, node->depth() - 1);
+}
+
 void Tree::setSelected(TreeNode* node, bool scrollToNode)
 {
+  if (!m_showRoot && node && node == m_root.get())
+    return;
+
   bool changed = (m_selected != node);
 
   m_selected = node;
@@ -157,10 +233,10 @@ void Tree::setSelected(TreeNode* node, bool scrollToNode)
     else {
       const auto fontHeight = font()->metrics(nullptr);
       gfx::Rect nodeRect(
-        gfx::Point(m_selected->depth() * m_themeCache.depthSpacing, border().top()),
+        gfx::Point(displayDepth(m_selected) * m_themeCache.depthSpacing, border().top()),
         gfx::Size(fontHeight, fontHeight));
 
-      for (const TreeNode* i = root(); i; i = i->nextInTree()) {
+      for (const TreeNode* i = firstNode(); i; i = i->nextInTree()) {
         if (i == m_selected)
           break;
         nodeRect.y += nodeHeight(i);
@@ -256,7 +332,7 @@ bool Tree::onMouseMessage(const MouseMessage* mouseMsg)
   int nodeY = border().top();
   // TODO: We could probably cache the first visible node every time we scroll
   // so we can avoid going through the entire tree?
-  for (TreeNode* i = root(); i; i = i->nextInTree()) {
+  for (TreeNode* i = firstNode(); i; i = i->nextInTree()) {
     const int nextNodeY = nodeY + nodeHeight(i);
     if (offsetPosition.y >= nodeY && offsetPosition.y <= nextNodeY) {
       if (mouseMsg->left() || mouseMsg->right())
@@ -323,7 +399,7 @@ bool Tree::onKeyDown(const KeyMessage* keyMsg)
       if (m_selected)
         setSelected(m_selected->nextInTree(), true);
       if (!m_selected)
-        setSelected(root(), true);
+        setSelected(firstNode(), true);
       return true;
     }
     case kKeyLeft: {
@@ -332,11 +408,11 @@ bool Tree::onKeyDown(const KeyMessage* keyMsg)
           if (!m_selected->isCollapsed()) {
             toggleCollapse(m_selected, keyMsg->shiftPressed());
           }
-          else if (m_selected != root()) {
+          else if (m_selected != firstNode()) {
             setSelected(m_selected->prevInTree(), true);
           }
         }
-        else if (m_selected != root()) {
+        else if (m_selected != firstNode()) {
           setSelected(m_selected->parent());
         }
         return true;
@@ -345,7 +421,7 @@ bool Tree::onKeyDown(const KeyMessage* keyMsg)
     }
     case kKeyUp: {
       if (m_selected) {
-        if (m_selected != root()) {
+        if (m_selected != firstNode()) {
           setSelected(m_selected->prevInTree(), true);
         }
         else {
@@ -355,7 +431,7 @@ bool Tree::onKeyDown(const KeyMessage* keyMsg)
       }
       break;
     }
-    case kKeyHome:   setSelected(root(), true); return true;
+    case kKeyHome:   setSelected(firstNode(), true); return true;
     case kKeyEnd:    selectLast(); return true;
     case kKeyPageUp: {
       if (auto* view = View::getView(this)) {
@@ -369,7 +445,7 @@ bool Tree::onKeyDown(const KeyMessage* keyMsg)
 
           int nodeY = border().top();
           int selectedNodeY = 0;
-          for (const TreeNode* i = root(); i; i = i->nextInTree()) {
+          for (const TreeNode* i = firstNode(); i; i = i->nextInTree()) {
             nodeY += nodeHeight(i);
             if (m_selected == i) {
               selectedNodeY = nodeY;
@@ -380,7 +456,7 @@ bool Tree::onKeyDown(const KeyMessage* keyMsg)
           if (selectedNodeY > 0) {
             nodeY = border().top();
 
-            for (TreeNode* i = root(); i; i = i->nextInTree()) {
+            for (TreeNode* i = firstNode(); i; i = i->nextInTree()) {
               nodeY += nodeHeight(i);
 
               if (nodeY > selectedNodeY - viewRect.h) {
@@ -391,7 +467,7 @@ bool Tree::onKeyDown(const KeyMessage* keyMsg)
           }
         }
       }
-      setSelected(root(), false);
+      setSelected(firstNode(), false);
       return true;
     }
     case kKeyPageDown: {
@@ -406,7 +482,7 @@ bool Tree::onKeyDown(const KeyMessage* keyMsg)
 
           int nodeY = border().top();
           int selectedNodeY = 0;
-          for (TreeNode* i = root(); i; i = i->nextInTree()) {
+          for (TreeNode* i = firstNode(); i; i = i->nextInTree()) {
             const int h = nodeHeight(i);
             if (i == m_selected)
               selectedNodeY = nodeY;
@@ -428,7 +504,7 @@ bool Tree::onKeyDown(const KeyMessage* keyMsg)
 
   // Text filtering
   if (m_inline.search(keyMsg)) {
-    TreeNode* start = root();
+    TreeNode* start = firstNode();
     if (m_selected)
       start = m_inline.wasInTime() ? m_selected : m_selected->nextInTree();
     for (TreeNode* node = start; node; node = node->nextInTree()) {
@@ -517,7 +593,7 @@ void Tree::onPaint(PaintEvent& ev)
   const auto fontHeight = font()->metrics(nullptr);
   const auto fullWidth = size().w;
 
-  for (TreeNode* node = root(); node; node = node->nextInTree()) {
+  for (TreeNode* node = firstNode(); node; node = node->nextInTree()) {
     const bool draw = clipBounds.intersects(
       gfx::Rect(point.x, point.y, fullWidth, nodeHeight(node)));
 
@@ -530,7 +606,7 @@ void Tree::onPaint(PaintEvent& ev)
     const auto height = node->textBlob() ? node->textBlob()->bounds().h : fontHeight;
 
     if (draw) {
-      const auto depth = node->depth();
+      const auto depth = displayDepth(node);
       const int currentDepthSpacing = depth * depthSpacing;
 
       // Collapse button
@@ -541,10 +617,13 @@ void Tree::onPaint(PaintEvent& ev)
         const auto buttonPoint = gfx::Point(
           point.x + (currentDepthSpacing - part->size().w - itemSpacing),
           guiscaled_center(point.y, height, part->size().h));
-        g->drawColoredRgbaSurface(part->bitmap(0),
-                                  textColors.text.color(),
-                                  buttonPoint.x,
-                                  buttonPoint.y);
+        if (m_coloredIcons)
+          g->drawRgbaSurface(part->bitmap(0), buttonPoint.x, buttonPoint.y);
+        else
+          g->drawColoredRgbaSurface(part->bitmap(0),
+                                    textColors.text.color(),
+                                    buttonPoint.x,
+                                    buttonPoint.y);
       }
 
       // Icon
@@ -552,10 +631,13 @@ void Tree::onPaint(PaintEvent& ev)
       if (node->icon()) {
         const gfx::Point nodePoint(textPoint.x + itemSpacing,
                                    guiscaled_center(textPoint.y, height, node->icon()->size().w));
-        g->drawColoredRgbaSurface(node->icon()->bitmap(0),
-                                  textColors.text.color(),
-                                  nodePoint.x,
-                                  nodePoint.y);
+        if (m_coloredIcons)
+          g->drawRgbaSurface(node->icon()->bitmap(0), nodePoint.x, nodePoint.y);
+        else
+          g->drawColoredRgbaSurface(node->icon()->bitmap(0),
+                                    textColors.text.color(),
+                                    nodePoint.x,
+                                    nodePoint.y);
         textPoint.x += node->icon()->size().w + (itemSpacing * 2);
       }
 
@@ -601,7 +683,7 @@ void Tree::onInitTheme(InitThemeEvent& ev)
 void Tree::onSizeHint(SizeHintEvent& ev)
 {
   gfx::Size hint = border().size() + m_themeCache.itemSpacing;
-  for (const TreeNode* node = root(); node; node = node->nextInTree()) {
+  for (const TreeNode* node = firstNode(); node; node = node->nextInTree()) {
     int width = 0;
     if (node->textBlob()) {
       width = std::ceil(node->textBlob()->bounds().w);
@@ -613,7 +695,7 @@ void Tree::onSizeHint(SizeHintEvent& ev)
     if (node->icon())
       width += node->icon()->size().w + m_themeCache.itemSpacing;
 
-    width += (node->depth() * m_themeCache.depthSpacing) + (border().size().w * 2);
+    width += (displayDepth(node) * m_themeCache.depthSpacing) + (border().size().w * 2);
 
     hint.w = std::max<int>(hint.w, width);
     hint.h += nodeHeight(node);
