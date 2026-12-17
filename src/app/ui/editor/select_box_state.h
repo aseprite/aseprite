@@ -1,5 +1,5 @@
 // Aseprite
-// Copyright (C) 2019-2020  Igara Studio S.A.
+// Copyright (C) 2019-present  Igara Studio S.A.
 // Copyright (C) 2001-2018  David Capello
 //
 // This program is distributed under the terms of
@@ -41,7 +41,7 @@ public:
   virtual void onQuickboxCancel(Editor* editor) {}
 
   // Help text to be shown in the ContextBar
-  virtual std::string onGetContextBarHelp() { return ""; }
+  virtual std::string onGetContextBarHelp() { return {}; }
 };
 
 class SelectBoxState : public StandbyState,
@@ -80,6 +80,8 @@ public:
 
   SelectBoxState(SelectBoxDelegate* delegate, const gfx::Rect& rc, Flags flags);
   ~SelectBoxState();
+
+  void resetDelegate();
 
   Flags getFlags();
   void setFlags(Flags flags);

@@ -186,7 +186,7 @@ LUA_FUNCTION(Clipboard_set_content)
 
   type = lua_getfield(L, 2, "palette");
   if (type != LUA_TNIL) {
-    palette = may_get_docobj<Palette>(L, -1);
+    palette = get_palette_from_arg(L, -1);
     if (!palette)
       return luaL_error(L, "invalid palette provided");
   }

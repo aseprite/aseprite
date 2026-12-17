@@ -759,9 +759,9 @@ EditorState::LeaveAction WritingTextState::onLeaveState(Editor* editor, EditorSt
 
       expand.validateDestCanvas(gfx::Region(extraCel->cel()->bounds()));
 
-      expand.getDestCanvas()->copy(
-        extraCel->image(),
-        gfx::Clip(extraCel->cel()->position(), extraCel->image()->bounds()));
+      expand.getDestCanvas()->copy(extraCel->image(),
+                                   gfx::Clip(extraCel->cel()->position() - expand.getCelOrigin(),
+                                             extraCel->image()->bounds()));
 
       expand.commit();
       tx.commit();

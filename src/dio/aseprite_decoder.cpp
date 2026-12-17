@@ -722,20 +722,22 @@ void read_compressed_image_templ(FileInterface* f,
   int y = 0;
 
   while (true) {
-    base::fileoff_t input_bytes;
+    const base::fileoff_t pos = f->tell();
 
-    if (f->tell() + compressed.size() > chunk_end) {
-      input_bytes = chunk_end - f->tell(); // Remaining bytes
-      ASSERT(input_bytes < compressed.size());
-
-      if (input_bytes == 0)
-        break; // Done, we consumed all chunk
-    }
-    else {
-      input_bytes = compressed.size();
+    // This can happen if the chunk size is not big enough to store
+    // (at least) the beginning of the compressed data.
+    if (pos > chunk_end) {
+      delegate->error("Error: Invalid chunk size for storing compressed image data");
+      break;
     }
 
-    size_t bytes_read = f->readBytes(&compressed[0], input_bytes);
+    const base::fileoff_t remaining_bytes = chunk_end - pos;
+    const base::fileoff_t input_bytes = std::min<base::fileoff_t>(compressed.size(),
+                                                                  remaining_bytes);
+    if (input_bytes == 0)
+      break; // Done, we consumed all compressed data from the chunk
+
+    const size_t bytes_read = f->readBytes(&compressed[0], input_bytes);
 
     // Error reading "input_bytes" bytes, broken file? chunk without
     // enough compressed data?
@@ -1299,9 +1301,20 @@ Tileset* AsepriteDecoder::readTilesetChunk(Sprite* sprite,
 
   if (flags & ASE_TILESET_FLAG_EMBEDDED) {
     if (ntiles > 0) {
-      const uint32_t dataSize = read32(); // Size of compressed data
-      const auto dataBeg = tell();
-      const auto dataEnd = std::min<base::fileoff_t>(dataBeg + dataSize, chunk_end);
+      base::fileoff_t dataSize = read32(); // Size of compressed data
+      const base::fileoff_t dataBeg = tell();
+      base::fileoff_t dataEnd;
+
+      if (dataBeg + dataSize > chunk_end) {
+        delegate()->error("Error: Invalid chunk size for storing compressed tileset data");
+
+        // Limit data size to the chunk end
+        dataEnd = chunk_end;
+        dataSize = chunk_end - dataBeg;
+      }
+      else {
+        dataEnd = dataBeg + dataSize;
+      }
 
       base::buffer compressed;
       if (delegate()->cacheCompressedTilesets() && dataSize > 0) {

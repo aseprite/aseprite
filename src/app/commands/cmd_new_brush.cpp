@@ -79,11 +79,11 @@ void NewBrushCommand::onExecute(Context* context)
     }
 
     auto editor = Editor::activeEditor();
-    editor->setState(EditorStatePtr(
-      new SelectBoxState(this,
-                         editor->sprite()->bounds(),
-                         SelectBoxState::Flags(int(SelectBoxState::Flags::DarkOutside) |
-                                               int(SelectBoxState::Flags::QuickBox)))));
+    editor->setState(std::make_shared<SelectBoxState>(
+      this,
+      editor->sprite()->bounds(),
+      SelectBoxState::Flags(int(SelectBoxState::Flags::DarkOutside) |
+                            int(SelectBoxState::Flags::QuickBox))));
   }
   // Create a brush from the active selection
   else {
