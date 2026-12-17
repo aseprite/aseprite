@@ -421,10 +421,6 @@ void BrushPreview::show(const gfx::Point& screenPos)
       }
     }
 
-    // Add an extra pixel when zoom < 100% to avoid leaving a trail
-    // when moving the cursor.
-    extraCelBoundsInCanvas.inflate(proj.removeX(1), proj.removeY(1));
-
     document->notifySpritePixelsModified(sprite,
                                          gfx::Region(m_lastBounds = extraCelBoundsInCanvas),
                                          m_lastFrame = site.frame());
@@ -611,7 +607,8 @@ bool BrushPreview::createUILayer(const gfx::Rect& brushBounds)
     sizeHint = pixelSize;
   }
   else if (m_type & BRUSH_BOUNDARIES) {
-    gfx::Size brushSize(proj.applyX(brushBounds.w + 2), proj.applyY(brushBounds.h + 2));
+    gfx::Size brushSize(std::ceil(proj.applyX<double>(brushBounds.w + 2)),
+                        std::ceil(proj.applyY<double>(brushBounds.h + 2)));
 
     // Add extra space for the rotated boundaries
     const ViewOptions& viewOptions = m_editor->viewOptions();

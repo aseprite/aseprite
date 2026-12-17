@@ -513,10 +513,49 @@ void StateWithWheelBehavior::processWheelAction(Editor* editor,
 bool StateWithWheelBehavior::onTouchMagnify(Editor* editor, ui::TouchMessage* msg)
 {
   render::Zoom zoom = editor->zoom();
-  zoom = render::Zoom::fromScale(zoom.internalScale() +
-                                 zoom.internalScale() * msg->magnification());
+  const double newScale = (zoom.internalScale() + zoom.internalScale() * msg->magnification());
 
-  setZoom(editor, zoom, msg->position());
+  if (msg->phase() == ui::TouchMessage::Phase::Began) {
+    m_startScreenPos = msg->position();
+    m_startSpritePos = editor->screenToEditorF(m_startScreenPos);
+  }
+
+  if (Preferences::instance().editor.smoothZoom() && !msg->shiftPressed()) {
+    zoom = render::Zoom::fromRealScale(newScale);
+  }
+  else {
+    zoom = render::Zoom::fromClosestScale(newScale);
+  }
+
+  editor->setZoom(zoom);
+  editor->matchSpriteWithScreenPoint(m_startSpritePos, m_startScreenPos);
+  return true;
+}
+
+bool StateWithWheelBehavior::onTouchRotate(Editor* editor, ui::TouchMessage* msg)
+{
+  ViewOptions view = editor->viewOptions();
+
+  if (msg->phase() == ui::TouchMessage::Phase::Began) {
+    m_startScreenPos = msg->position();
+    m_startSpritePos = editor->screenToEditorF(m_startScreenPos);
+    m_startAngle = view.angle;
+    m_angle = 0.0;
+  }
+  m_angle -= msg->rotation();
+
+  double a = m_startAngle + m_angle;
+  if (a < -180.0)
+    a += 360.0;
+  if (a > 180.0)
+    a -= 360.0;
+  if (msg->shiftPressed())
+    a = std::round(a / 15.0) * 15.0;
+  a = std::round(a);
+
+  view.angle = a;
+  editor->setViewOptions(view);
+  editor->matchSpriteWithScreenPoint(m_startSpritePos, m_startScreenPos);
   return true;
 }
 

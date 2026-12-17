@@ -98,6 +98,9 @@ public:
   // Called when the user wants to zoom in/out using a pinch gesture in the trackpad.
   virtual bool onTouchMagnify(Editor* editor, ui::TouchMessage* msg) { return false; }
 
+  // Called when the user wants to rotate using a two finger gesture in the trackpad.
+  virtual bool onTouchRotate(Editor* editor, ui::TouchMessage* msg) { return false; }
+
   // Called when the user moves the mouse wheel over the editor.
   virtual bool onDoubleClick(Editor* editor, ui::MouseMessage* msg) { return false; }
 

@@ -14,6 +14,7 @@
 #include "gfx/point.h"
 #include "gfx/rect.h"
 #include "os/dnd.h"
+#include "os/event.h"
 #include "ui/base.h"
 #include "ui/keys.h"
 #include "ui/message_type.h"
@@ -236,27 +237,38 @@ private:
 
 class TouchMessage : public Message {
 public:
-  TouchMessage(MessageType type, KeyModifiers modifiers, const gfx::Point& pos, double magnification)
+  using Phase = os::Event::Phase;
+
+  TouchMessage(const MessageType type,
+               const KeyModifiers modifiers,
+               const gfx::Point& pos,
+               const double scalar,
+               const Phase phase)
     : Message(type, modifiers)
     , m_pos(pos)
-    , m_magnification(magnification)
+    , m_scalar(scalar)
+    , m_phase(phase)
   {
   }
 
   // Copy other TouchMessage converting its type
-  TouchMessage(MessageType type, const TouchMessage& other, const gfx::Point& newPosition)
+  TouchMessage(const MessageType type, const TouchMessage& other, const gfx::Point& newPosition)
     : Message(type, other.modifiers())
     , m_pos(newPosition)
-    , m_magnification(other.magnification())
+    , m_scalar(other.m_scalar)
+    , m_phase(other.m_phase)
   {
   }
 
   const gfx::Point& position() const { return m_pos; }
-  double magnification() const { return m_magnification; }
+  double magnification() const { return m_scalar; }
+  double rotation() const { return m_scalar; }
+  Phase phase() const { return m_phase; }
 
 private:
   gfx::Point m_pos; // Mouse position
-  double m_magnification;
+  double m_scalar = 0.0;
+  Phase m_phase = Phase::None;
 };
 
 class TimerMessage : public Message {
