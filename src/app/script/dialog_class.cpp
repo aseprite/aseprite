@@ -14,6 +14,7 @@
 #include "app/context.h"
 #include "app/doc.h"
 #include "app/file_selector.h"
+#include "app/i18n/strings.h"
 #include "app/script/canvas_widget.h"
 #include "app/script/engine.h"
 #include "app/script/graphics_context.h"
@@ -1133,7 +1134,7 @@ int Dialog_file(lua_State* L)
     int type = lua_getfield(L, 2, "save");
     if (type == LUA_TBOOLEAN && lua_toboolean(L, -1)) {
       dlgType = FileSelectorType::Save;
-      title = "Save File";
+      title = Strings::save_file_title();
     }
     lua_pop(L, 1);
 
@@ -1143,7 +1144,7 @@ int Dialog_file(lua_State* L)
     lua_pop(L, 1);
 
     type = lua_getfield(L, 2, "entry");
-    if (type == LUA_TBOOLEAN) {
+    if (type == LUA_TBOOLEAN && lua_toboolean(L, -1)) {
       fnFieldType = FilenameField::EntryAndButton;
     }
     lua_pop(L, 1);
