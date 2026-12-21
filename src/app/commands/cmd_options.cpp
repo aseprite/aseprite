@@ -34,6 +34,8 @@
 #include "app/tx.h"
 #include "app/ui/best_fit_criteria_selector.h"
 #include "app/ui/color_button.h"
+#include "app/ui/editor/editor.h"
+#include "app/ui/editor/editor_render.h"
 #include "app/ui/main_window.h"
 #include "app/ui/pref_widget.h"
 #include "app/ui/rgbmap_algorithm_selector.h"
@@ -1090,6 +1092,10 @@ public:
     }
 
     m_pref.save();
+
+    // Update render engine from preferences.
+    if (App::instance()->isDevMode())
+      Editor::renderEngine().updateFromPref();
 
     // Probably it's safe to switch this flag in runtime
     ui::set_multiple_displays(m_pref.experimental.multipleWindows());
