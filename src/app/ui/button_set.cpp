@@ -93,9 +93,9 @@ bool ButtonSet::Item::onProcessMessage(ui::Message* msg)
       break;
 
     case ui::kKeyDownMessage:
-      if (isEnabled() && hasText()) {
+      if (isEnabled()) {
         KeyMessage* keymsg = static_cast<KeyMessage*>(msg);
-        bool mnemonicPressed = (msg->altPressed() && isMnemonicPressed(keymsg));
+        const bool mnemonicPressed = (hasText() && msg->altPressed() && isMnemonicPressed(keymsg));
 
         if (mnemonicPressed || (hasFocus() && keymsg->scancode() == kKeySpace)) {
           buttonSet()->onSelectItem(this, true, msg);
