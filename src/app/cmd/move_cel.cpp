@@ -137,6 +137,8 @@ void MoveCel::onExecute(Context* ctx)
 
 void MoveCel::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_srcLayer.layer() != m_dstLayer.layer() || m_srcFrame != m_dstFrame);
+
   CmdSequence::onFireNotifications(ctx);
   static_cast<Doc*>(m_dstLayer.layer()->sprite()->document())
     ->notifyCelMoved(m_srcLayer.layer(), m_srcFrame, m_dstLayer.layer(), m_dstFrame);

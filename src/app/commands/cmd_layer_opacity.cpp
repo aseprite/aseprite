@@ -76,7 +76,7 @@ void LayerOpacityCommand::onExecute(Context* context)
     }
 
     for (auto layer : selLayers) {
-      if (layer->isImage())
+      if (layer->isImage() && layer->opacity() != m_opacity)
         tx(new cmd::SetLayerOpacity(static_cast<LayerImage*>(layer), m_opacity));
     }
 

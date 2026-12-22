@@ -2766,6 +2766,11 @@ void Editor::onBeforeCelPositionChange(DocEvent& ev)
 
 void Editor::onAfterCelPositionChange(DocEvent& ev)
 {
+  if (!ui::is_ui_thread()) {
+    // This can happen when we resize the sprite.
+    return;
+  }
+
   Cel* cel = ev.cel();
   ASSERT(cel);
   if (!isVisible() || ev.sprite() != m_sprite || !cel)

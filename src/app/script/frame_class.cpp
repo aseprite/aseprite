@@ -98,10 +98,13 @@ LUA_FUNCTION(Frame_set_duration)
 {
   auto obj = get_obj<FrameObj>(L, 1);
   auto sprite = obj->sprite(L);
-  double duration = lua_tonumber(L, 2) * 1000.0;
-  Tx tx(sprite, Strings::tx_set_frame_duration());
-  tx(new cmd::SetFrameDuration(sprite, obj->frame, int(duration)));
-  tx.commit();
+  int duration = int(lua_tonumber(L, 2) * 1000.0);
+
+  if (sprite->frameDuration(obj->frame) != duration) {
+    Tx tx(sprite, Strings::tx_set_frame_duration());
+    tx(new cmd::SetFrameDuration(sprite, obj->frame, duration));
+    tx.commit();
+  }
   return 0;
 }
 

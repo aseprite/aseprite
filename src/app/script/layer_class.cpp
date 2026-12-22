@@ -286,7 +286,7 @@ LUA_FUNCTION(Layer_set_name)
 {
   auto layer = get_docobj<Layer>(L, 1);
   const char* name = lua_tostring(L, 2);
-  if (name) {
+  if (name && layer->name() != name) {
     Tx tx(layer->sprite());
     tx(new cmd::SetLayerName(layer, name));
     tx.commit();
@@ -298,7 +298,7 @@ LUA_FUNCTION(Layer_set_opacity)
 {
   auto layer = get_docobj<Layer>(L, 1);
   const int opacity = lua_tointeger(L, 2);
-  if (layer->isImage() || layer->isGroup()) {
+  if ((layer->isImage() || layer->isGroup()) && layer->opacity() != opacity) {
     Tx tx(layer->sprite());
     tx(new cmd::SetLayerOpacity(static_cast<LayerImage*>(layer), opacity));
     tx.commit();
@@ -309,11 +309,10 @@ LUA_FUNCTION(Layer_set_opacity)
 LUA_FUNCTION(Layer_set_blendMode)
 {
   auto layer = get_docobj<Layer>(L, 1);
-  auto blendMode = app::script::BlendMode(lua_tointeger(L, 2));
-  if (layer->isImage() || layer->isGroup()) {
+  auto blendMode = base::convert_to<doc::BlendMode>(BlendMode(lua_tointeger(L, 2)));
+  if ((layer->isImage() || layer->isGroup()) && layer->blendMode() != blendMode) {
     Tx tx(layer->sprite());
-    tx(new cmd::SetLayerBlendMode(static_cast<LayerImage*>(layer),
-                                  base::convert_to<doc::BlendMode>(blendMode)));
+    tx(new cmd::SetLayerBlendMode(static_cast<LayerImage*>(layer), blendMode));
     tx.commit();
   }
   return 0;
