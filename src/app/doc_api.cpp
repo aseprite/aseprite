@@ -132,12 +132,14 @@ DocApi::Data* DocApi::data()
 
 void DocApi::setSpriteSize(Sprite* sprite, int w, int h)
 {
-  m_transaction.execute(new cmd::SetSpriteSize(sprite, w, h));
+  if (sprite->width() != w || sprite->height() != h)
+    m_transaction.execute(new cmd::SetSpriteSize(sprite, w, h));
 }
 
 void DocApi::setSpriteTransparentColor(Sprite* sprite, color_t maskColor)
 {
-  m_transaction.execute(new cmd::SetTransparentColor(sprite, maskColor));
+  if (sprite->transparentColor() != maskColor)
+    m_transaction.execute(new cmd::SetTransparentColor(sprite, maskColor));
 }
 
 void DocApi::cropSprite(Sprite* sprite, const gfx::Rect& bounds, const bool trimOutside)
@@ -376,12 +378,14 @@ void DocApi::removeFrame(Sprite* sprite, frame_t frame)
 void DocApi::setTotalFrames(Sprite* sprite, frame_t frames)
 {
   ASSERT(frames >= 1);
-  m_transaction.execute(new cmd::SetTotalFrames(sprite, frames));
+  if (sprite->totalFrames() != frames)
+    m_transaction.execute(new cmd::SetTotalFrames(sprite, frames));
 }
 
 void DocApi::setFrameDuration(Sprite* sprite, frame_t frame, int msecs)
 {
-  m_transaction.execute(new cmd::SetFrameDuration(sprite, frame, msecs));
+  if (sprite->frameDuration(frame) != msecs)
+    m_transaction.execute(new cmd::SetFrameDuration(sprite, frame, msecs));
 }
 
 void DocApi::setFrameRangeDuration(Sprite* sprite, frame_t from, frame_t to, int msecs)
@@ -391,7 +395,7 @@ void DocApi::setFrameRangeDuration(Sprite* sprite, frame_t from, frame_t to, int
   ASSERT(to <= sprite->lastFrame());
 
   for (frame_t fr = from; fr <= to; ++fr)
-    m_transaction.execute(new cmd::SetFrameDuration(sprite, fr, msecs));
+    setFrameDuration(sprite, fr, msecs);
 }
 
 void DocApi::moveFrame(Sprite* sprite,
@@ -526,7 +530,8 @@ void DocApi::setCelOpacity(Sprite* sprite, Cel* cel, int newOpacity)
   ASSERT(cel);
   ASSERT(sprite->supportAlpha());
 
-  m_transaction.execute(new cmd::SetCelOpacity(cel, newOpacity));
+  if (cel->opacity() != newOpacity)
+    m_transaction.execute(new cmd::SetCelOpacity(cel, newOpacity));
 }
 
 void DocApi::clearCel(Layer* layer, frame_t frame)

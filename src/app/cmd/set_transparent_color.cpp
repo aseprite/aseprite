@@ -40,6 +40,8 @@ void SetTransparentColor::onUndo(Context* ctx)
 
 void SetTransparentColor::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldMaskColor != m_newMaskColor);
+
   Sprite* sprite = this->sprite();
   auto doc = static_cast<Doc*>(sprite->document());
   DocEvent ev(doc);

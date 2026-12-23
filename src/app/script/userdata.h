@@ -72,13 +72,16 @@ int UserData_set_text(lua_State* L)
   auto wud = get_WithUserData<T>(obj);
   UserData ud = wud->userData();
   ud.setText(text ? std::string(text) : std::string());
-  if (auto spr = obj->sprite()) {
-    Tx tx(spr);
-    tx(new cmd::SetUserData(wud, ud, static_cast<Doc*>(spr->document())));
-    tx.commit();
-  }
-  else {
-    wud->setUserData(ud);
+
+  if (wud->userData() != ud) {
+    if (auto spr = obj->sprite()) {
+      Tx tx(spr);
+      tx(new cmd::SetUserData(wud, ud, static_cast<Doc*>(spr->document())));
+      tx.commit();
+    }
+    else {
+      wud->setUserData(ud);
+    }
   }
   return 0;
 }
@@ -91,13 +94,15 @@ int UserData_set_color(lua_State* L)
   auto wud = get_WithUserData<T>(obj);
   UserData ud = wud->userData();
   ud.setColor(docColor);
-  if (auto spr = obj->sprite()) {
-    Tx tx(spr);
-    tx(new cmd::SetUserData(wud, ud, static_cast<Doc*>(spr->document())));
-    tx.commit();
-  }
-  else {
-    wud->setUserData(ud);
+  if (wud->userData() != ud) {
+    if (auto spr = obj->sprite()) {
+      Tx tx(spr);
+      tx(new cmd::SetUserData(wud, ud, static_cast<Doc*>(spr->document())));
+      tx.commit();
+    }
+    else {
+      wud->setUserData(ud);
+    }
   }
   return 0;
 }

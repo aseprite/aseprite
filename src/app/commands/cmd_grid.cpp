@@ -69,9 +69,11 @@ protected:
     const Mask* mask = doc->mask();
     gfx::Rect newGrid = mask->bounds();
 
-    Tx tx(writer, friendlyName(), ModifyDocument);
-    tx(new cmd::SetGridBounds(writer.sprite(), newGrid));
-    tx.commit();
+    if (writer.sprite()->gridBounds() != newGrid) {
+      Tx tx(writer, friendlyName(), ModifyDocument);
+      tx(new cmd::SetGridBounds(writer.sprite(), newGrid));
+      tx.commit();
+    }
 
     auto& docPref = Preferences::instance().document(doc);
     docPref.grid.bounds(newGrid);
@@ -129,10 +131,12 @@ void GridSettingsCommand::onExecute(Context* context)
     bounds.w = std::max(bounds.w, 1);
     bounds.h = std::max(bounds.h, 1);
 
-    ContextWriter writer(context);
-    Tx tx(writer, friendlyName(), ModifyDocument);
-    tx(new cmd::SetGridBounds(site.sprite(), bounds));
-    tx.commit();
+    if (bounds != site.sprite()->gridBounds()) {
+      ContextWriter writer(context);
+      Tx tx(writer, friendlyName(), ModifyDocument);
+      tx(new cmd::SetGridBounds(site.sprite(), bounds));
+      tx.commit();
+    }
 
     auto& docPref = Preferences::instance().document(site.document());
     if (!docPref.show.grid()) // Make grid visible
