@@ -70,6 +70,7 @@ public:
 protected:
   bool onEnabled(Context* context) override;
   void onExecute(Context* context) override;
+  std::string askFilename(const std::string& initialPath) const;
 };
 
 } // namespace app
