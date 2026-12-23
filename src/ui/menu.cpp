@@ -676,6 +676,10 @@ bool MenuBox::onProcessMessage(Message* msg)
                   menu->m_menuitem->closeSubmenu(true);
                   used = true;
                 }
+                // Close everything
+                else {
+                  menu->closeAll();
+                }
               }
               break;
 

@@ -14,6 +14,7 @@
 #include "app/file_selector.h"
 #include "app/i18n/strings.h"
 #include "app/pref/preferences.h"
+#include "app/ui/skin/skin_theme.h"
 #include "base/fs.h"
 
 namespace app {
@@ -22,6 +23,8 @@ using namespace ui;
 
 PathField::PathField(const std::string& title, const std::string& path) : m_title(title)
 {
+  auto* theme = skin::SkinTheme::get(this);
+
   m_entry = new Entry(256);
   m_entry->setExpansive(true);
   m_entry->setText(path);
@@ -30,12 +33,11 @@ PathField::PathField(const std::string& title, const std::string& path) : m_titl
 
   m_button = new ButtonSet(1);
   m_button->ItemChange.connect(&PathField::onClickBrowse, this);
-  m_button->addItem(Strings::select_file_browse());
+  m_button->addItem(theme->parts.folderIconSmall(), theme->styles.palButton());
 
   addChild(m_entry);
   addChild(m_button);
 
-  InitTheme.connect([this] { setChildSpacing(0); });
   initTheme();
 }
 
@@ -48,6 +50,15 @@ void PathField::setPath(const std::string& path)
 std::string PathField::path() const
 {
   return m_entry->text();
+}
+
+void PathField::onInitTheme(ui::InitThemeEvent& ev)
+{
+  ui::HBox::onInitTheme(ev);
+  setChildSpacing(0);
+
+  auto* theme = skin::SkinTheme::get(this);
+  m_button->getItem(0)->setIcon(theme->parts.folderIconSmall());
 }
 
 void PathField::onClickBrowse(ButtonSet::Item*)

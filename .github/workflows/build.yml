@@ -55,6 +55,7 @@ jobs:
       uses: hendrikmuhs/ccache-action@v1.2.28
       with:
         key: ${{ matrix.os }}-${{ matrix.ui }}-${{ matrix.scripting }}-${{ matrix.build_type }}
+        max-size: 2G
     - uses: aseprite/get-ninja@main
     - uses: TheMrMilchmann/setup-msvc-dev@v4
       if: runner.os == 'Windows'

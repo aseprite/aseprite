@@ -17,28 +17,27 @@
 
 namespace app {
 
-using namespace ui;
-
-class PathField : public ::ui::HBox {
+class PathField : public ui::HBox {
 public:
   PathField(const std::string& title, const std::string& path);
 
   void setPath(const std::string& path);
 
   std::string path() const;
-  Entry* getEntryWidget() const { return m_entry; }
+  ui::Entry* getEntryWidget() const { return m_entry; }
 
   obs::signal<void(const std::string&)> Selected;
   obs::signal<void(const std::string&)> Change;
 
 protected:
+  virtual void onInitTheme(ui::InitThemeEvent& ev) override;
   virtual void onClickBrowse(ButtonSet::Item*);
 
 private:
   std::string m_title;
   std::string m_lastPath;
 
-  Entry* m_entry;
+  ui::Entry* m_entry;
   ButtonSet* m_button;
 };
 
