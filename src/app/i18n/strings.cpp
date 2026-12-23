@@ -40,7 +40,7 @@ Strings::Strings(Preferences& pref, Extensions& exts) : m_pref(pref), m_exts(ext
   ASSERT(!singleton);
   singleton = this;
 
-  loadLanguage(currentLanguage());
+  loadLanguage(currentLanguage(), false);
 }
 
 Strings::~Strings()
@@ -150,7 +150,7 @@ std::string Strings::VFormat(const char* id, const fmt::format_args& vargs)
   }
 }
 
-void Strings::loadLanguage(const std::string& langId)
+void Strings::loadLanguage(const std::string& langId, const bool loadFromExtensions)
 {
   m_strings.clear();
   loadStringsFromDataDir(kDefLanguage);
@@ -158,7 +158,8 @@ void Strings::loadLanguage(const std::string& langId)
 
   if (langId != kDefLanguage) {
     loadStringsFromDataDir(langId);
-    loadStringsFromExtension(langId);
+    if (loadFromExtensions)
+      loadStringsFromExtension(langId);
   }
 }
 
