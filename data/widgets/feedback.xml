@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026-present  Igara Studio S.A. -->
 <gui>
 <window id="feedback" text="@.title">
-  <vbox>
+  <vbox expansive="true">
     <vbox expansive="true" minwidth="190">
       <buttonset id="faces" columns="3" minheight="54">
         <item icon="aseprite_feedback_positive" tooltip="@.positive_tooltip" tooltip_dir="top" />
@@ -39,16 +39,14 @@
         </hbox>
       </vbox>
     </vbox>
-
-    <vbox id="action_buttons" visible="false">
-      <separator horizontal="true" />
-      <hbox>
-        <link text="@.learn_more" url="https://www.aseprite.org/feedback" />
-        <boxfiller />
-        <button text="@.submit" id="submit_button" minwidth="60" />
-        <button text="@general.close" closewindow="true" id="close" minwidth="60" />
+    <hbox id="action_buttons" visible="false">
+      <link text="@.learn_more" url="https://www.aseprite.org/feedback" />
+      <boxfiller />
+      <hbox homogeneous="true">
+        <button text="@.submit" id="submit_button" magnet="true" minwidth="60" />
+        <button text="@general.close" closewindow="true" id="close" />
       </hbox>
-    </vbox>
+    </hbox>
   </vbox>
 </window>
 </gui>

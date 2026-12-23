@@ -7,6 +7,7 @@
         <label text="@new_folder.folder_name" for="name" />
         <entry text="@new_folder.default_new_folder_name" id="name" maxsize="256" magnet="true" expansive="true" minwidth="128" />
       </hbox>
+      <boxfiller />
       <hbox>
         <boxfiller />
         <hbox homogeneous="true">

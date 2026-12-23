@@ -31,10 +31,9 @@
 
       <vbox id="contributors_container">
         <separator horizontal="true" text="@.contributors" />
-        <vbox id="contributors">
-        </vbox>
+        <vbox id="contributors" />
       </vbox>
-
+      <boxfiller />
       <separator horizontal="true" />
       <hbox>
         <button text="@options.open_extension_folder" id="openFolder" minwidth="60" />

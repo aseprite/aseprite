@@ -13,6 +13,7 @@
         </vbox>
         <hbox id="tileset_options" />
       </grid>
+      <boxfiller />
       <hbox>
         <boxfiller />
         <hbox homogeneous="true">
