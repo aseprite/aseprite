@@ -23,6 +23,7 @@ class TextEdit : public Widget,
                  public TextCmdProcessor {
 public:
   TextEdit();
+  ~TextEdit() override;
 
   void cut();
   void copy();

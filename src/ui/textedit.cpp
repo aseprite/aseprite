@@ -44,6 +44,11 @@ TextEdit::TextEdit() : Widget(kTextEditWidget), m_caret(&m_lines)
   initTheme();
 }
 
+TextEdit::~TextEdit()
+{
+  stopTimer();
+}
+
 void TextEdit::cut()
 {
   if (m_selection.isEmpty())
