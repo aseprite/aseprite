@@ -287,6 +287,7 @@ public:
   // Gets the brush preview controller.
   BrushPreview& brushPreview() { return m_brushPreview; }
 
+  static EditorRender* renderEnginePtr() { return m_renderEngine.get(); }
   static EditorRender& renderEngine() { return *m_renderEngine; }
 
   // IColorSource

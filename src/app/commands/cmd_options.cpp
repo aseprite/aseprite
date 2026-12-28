@@ -1094,8 +1094,10 @@ public:
     m_pref.save();
 
     // Update render engine from preferences.
-    if (App::instance()->isDevMode())
-      Editor::renderEngine().updateFromPref();
+    if (App::instance()->isDevMode()) {
+      if (auto* renderEngine = Editor::renderEnginePtr())
+        renderEngine->updateFromPref();
+    }
 
     // Probably it's safe to switch this flag in runtime
     ui::set_multiple_displays(m_pref.experimental.multipleWindows());
