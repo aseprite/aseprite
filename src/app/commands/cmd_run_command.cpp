@@ -311,7 +311,11 @@ private:
   {
     closeWindow(nullptr);
     StatusBar::instance()->showTip(1000, Strings::run_command_tip_executed_command(item->label));
-    m_context->executeCommand(item->command, item->params);
+
+    ui::execute_from_ui_thread(
+      [context = m_context, command = item->command, params = item->params] {
+        context->executeCommand(command, params);
+      });
   }
 
 #ifdef ENABLE_SCRIPTING
