@@ -228,7 +228,12 @@ private:
 
 class ProblemsItem : public NewsItem {
 public:
-  ProblemsItem() : NewsItem("", Strings::news_listbox_problem_loading(), "") {}
+  ProblemsItem()
+    : NewsItem("",
+               Strings::news_listbox_problem_loading_title(),
+               Strings::news_listbox_problem_loading_desc())
+  {
+  }
 
 protected:
   void onClick() override { static_cast<NewsListBox*>(parent())->reload(); }
@@ -297,6 +302,7 @@ void NewsListBox::onTick()
   m_timer.stop();
 
   if (fn.empty()) {
+    removeAndDeferDeleteAllChildren();
     addChild(new ProblemsItem());
     layout();
     if (View* view = View::getView(this))
@@ -318,6 +324,7 @@ void NewsListBox::parseFile(const std::string& filename)
     doc = open_xml(filename);
   }
   catch (...) {
+    removeAndDeferDeleteAllChildren();
     addChild(new ProblemsItem());
     layout();
     if (view)
