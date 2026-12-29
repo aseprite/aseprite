@@ -113,7 +113,7 @@ bool IntEntry::onProcessMessage(Message* msg)
         newValue = std::clamp(newValue, m_min, m_max);
         if (newValue != oldValue) {
           setValue(newValue);
-          selectAllText();
+          deselectText();
         }
         return true;
       }

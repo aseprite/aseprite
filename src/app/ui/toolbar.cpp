@@ -502,9 +502,10 @@ void ToolBar::openPopupWindow(GroupType group_type, int group_index, tools::Tool
   ui::fit_bounds(display(), m_popupWindow.get(), rc);
   m_popupWindow->setBounds(rc);
 
-  Region rgn(m_popupWindow->boundsOnScreen().enlarge(16 * guiscale()));
+  Region rgn(m_popupWindow->boundsOnScreen().enlarge(8 * guiscale()));
   rgn.createUnion(rgn, Region(boundsOnScreen()));
   m_popupWindow->setHotRegion(rgn);
+  m_popupWindow->makeFixed();
 
   m_popupWindow->openWindow();
 }
