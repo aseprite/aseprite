@@ -632,9 +632,7 @@ void Window::onInvalidateRegion(const gfx::Region& region)
 
 void Window::onResize(ResizeEvent& ev)
 {
-  windowSetPosition(ev.bounds());
-  // Fire Resize signal
-  Resize(ev);
+  windowSetPosition(ev);
 
   // After resizing/positioning a window, we have to update the active
   // mouse widget, because the mouse might have been above a widget of
@@ -751,12 +749,12 @@ void Window::limitTitleLabelBounds()
   }
 }
 
-void Window::windowSetPosition(const gfx::Rect& rect)
+void Window::windowSetPosition(ResizeEvent& ev)
 {
-  m_isResizing = (bounds().size() != rect.size());
+  m_isResizing = (bounds().size() != ev.bounds().size());
 
   // Copy the new position rectangle
-  setBoundsQuietly(rect);
+  setBoundsQuietly(ev.bounds());
   Rect cpos = childrenBounds();
 
   // Set all the children to the same "cpos"
@@ -774,7 +772,11 @@ void Window::windowSetPosition(const gfx::Rect& rect)
   limitTitleLabelBounds();
 
   onWindowResize();
-  m_isResizing = false;
+
+  if (m_isResizing) {
+    Resize(ev);
+    m_isResizing = false;
+  }
 }
 
 void Window::limitSize(gfx::Size& size)
@@ -842,7 +844,8 @@ void Window::moveWindow(const gfx::Rect& rect, bool use_blit)
   // If the size of the window changes...
   if (old_pos.w != rect.w || old_pos.h != rect.h) {
     // We have to change the position of all children.
-    windowSetPosition(rect);
+    ResizeEvent ev(this, rect);
+    windowSetPosition(ev);
   }
   else {
     // We can just displace all the widgets by a delta (new_position -
