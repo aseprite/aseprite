@@ -255,6 +255,30 @@ if(ENABLE_TESTS)
   find_tests(app/ui app-lib)
   find_tests(app app-lib)
   find_tests(. app-lib)
+
+  # Add the /tests/run-tests.sh script as a CMake Test
+  if (ENABLE_SCRIPTING)
+    find_package(Msys)
+    find_package(Cygwin)
+    find_program(SHELL_EXECUTABLE
+            NAMES bash sh
+            PATHS
+            "$ENV{ProgramFiles}/Git/bin"
+            "${MSYS_INSTALL_PATH}/usr/bin"
+            "${CYGWIN_INSTALL_PATH}/bin"
+            NO_DEFAULT_PATH
+    )
+    if(NOT SHELL_EXECUTABLE)
+      find_program(SHELL_EXECUTABLE NAMES bash zsh sh REQUIRED)
+    endif()
+
+    add_test(
+            NAME integration_tests
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../tests/
+            COMMAND "${SHELL_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../tests/run-tests.sh"
+    )
+    set_tests_properties(integration_tests PROPERTIES ENVIRONMENT "ASEPRITE=$<TARGET_FILE:aseprite>;PATH=$ENV{PATH}")
+  endif()
 endif()
 
 if(ENABLE_BENCHMARKS)
