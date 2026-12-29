@@ -27,6 +27,7 @@
 #include "app/site.h"
 #include "app/tx.h"
 #include "app/ui/editor/scoped_tool_loop_fix.h"
+#include "app/ui/skin/skin_theme.h"
 #include "app/util/autocrop.h"
 #include "app/util/resize_image.h"
 #include "app/util/shader_helpers.h"
@@ -747,6 +748,8 @@ int Image_get_context(lua_State* L)
     auto surface = wrap_docimage_in_surface(obj->image(L));
     obj->context =
       std::make_unique<GraphicsContext>(surface, ui::guiscale(), obj->image(L)->pixelFormat());
+    auto* theme = skin::SkinTheme::instance();
+    obj->context->font(theme->getDefaultFont());
   }
 
   push_obj(L, *obj->context);
