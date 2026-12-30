@@ -682,7 +682,7 @@
         <style id="mini_button" extends="button" padding-top="1" border="3" border-bottom="5">
             <background-border part="buttonset_item_normal"/>
             <background-border part="buttonset_item_hot" state="mouse"/>
-            <background-border part="buttonset_item_hot" state="focus"/>
+            <background-border part="buttonset_item_focused" state="focus"/>
             <background-border part="buttonset_item_pushed" state="selected"/>
             <text color="button_normal_text"/>
             <text color="button_hot_text" state="mouse"/>
