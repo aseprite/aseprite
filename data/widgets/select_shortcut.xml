@@ -24,16 +24,13 @@
       </grid>
 
       <boxfiller />
-      <separator horizontal="true" />
-
-      <box horizontal="true">
+      <hbox>
         <boxfiller />
-        <box horizontal="true" homogeneous="true">
+        <hbox homogeneous="true">
           <button text="@.ok" id="ok_button" magnet="true" minwidth="60" />
           <button text="@.cancel" id="cancel_button" />
-        </box>
-      </box>
-
+        </hbox>
+      </hbox>
     </vbox>
   </window>
 </gui>
