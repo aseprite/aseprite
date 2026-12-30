@@ -19,6 +19,7 @@
 #include "app/context.h"
 #include "app/doc.h"
 #include "app/doc_undo.h"
+#include "app/i18n/strings.h"
 #include "app/ini_file.h"
 #include "app/load_matrix.h"
 #include "app/pref/preferences.h"
@@ -86,7 +87,7 @@ public:
 
     m_file = base::open_file(filename, "rb");
     if (!m_file)
-      throw base::Exception("Error loading file %s", filename.c_str());
+      throw base::Exception(Strings::extensions_error_loading_file(filename));
 
     if (int err = archive_read_open_FILE(m_arch, m_file.get()))
       throw base::Exception("Error uncompressing extension\n%s (%d)",
@@ -205,7 +206,7 @@ nlohmann::json read_json_file(const std::string& path)
     return nlohmann::json::parse(file.get());
   }
   catch (std::exception& e) {
-    throw base::Exception("Error parsing JSON file: %s\n", e.what());
+    throw base::Exception(Strings::extensions_error_json(e.what()));
   }
 }
 
@@ -436,7 +437,7 @@ public:
         if (dio::register_custom_format_extension(ext, m_dioFormat))
           registeredExts.push_back(ext);
         else
-          throw base::Exception("Extension %s is already registered to a file format", ext.c_str());
+          throw base::Exception(Strings::extensions_error_file_format(ext));
       }
     }
     catch (base::Exception&) {
@@ -554,7 +555,7 @@ protected:
       if (const char* s = lua_tostring(L, -1))
         fop->setError(s);
       else
-        fop->setError("Format error");
+        fop->setError(Strings::extensions_error_format_error().c_str());
       revertDocState();
       lua_pop(L, 1);
       return false;
@@ -562,7 +563,7 @@ protected:
 
     const auto* sprite = script::may_get_docobj<Sprite>(L, -1);
     if (!sprite) {
-      fop->setError("Invalid sprite returned by script");
+      fop->setError(Strings::extensions_error_invalid_sprite().c_str());
       revertDocState();
       lua_pop(L, 1);
       return false;
@@ -589,7 +590,7 @@ protected:
     lua_pushstring(L, m_definition.binary ? "wb" : "w");
 
     if (lua_pcall(L, 2, 1, 0) != LUA_OK) {
-      Console::println("Failed to open file for writing");
+      Console::println(Strings::extensions_error_loading_file(fop->filename()));
       return false;
     }
     lua_pushvalue(L, -1);
@@ -740,7 +741,7 @@ void Extension::uninstallFiles(const std::string& path, const DeletePluginPref d
 {
   const std::string infoFn = base::join_path(path, kInfoJson);
   if (!base::is_file(infoFn))
-    throw base::Exception("Cannot remove extension, '%s' file doesn't exist", infoFn.c_str());
+    throw base::Exception(Strings::extensions_error_removal_nonexistence(infoFn));
 
   auto json = read_json_file(infoFn);
 
@@ -977,7 +978,14 @@ void Extension::initScripts()
     lua_setglobal(L, "exit");
 
     // Eval the code of the script (it should define an init() and an exit() function)
-    m_engine->evalUserFile(script.fn);
+    const bool result = m_engine->evalUserFile(script.fn);
+    if (!result) {
+      // Any unhandled errors during initialization disables the extension to avoid having something
+      // partly initialized.
+      m_engine->ConsoleError(Strings::extensions_error_loading(m_displayName));
+      enable(false);
+      return;
+    }
 
     if (lua_getglobal(L, "exit") == LUA_TFUNCTION) {
       // Save a reference to the exit() function of this script
@@ -991,7 +999,13 @@ void Extension::initScripts()
     if (lua_getglobal(L, "init") == LUA_TFUNCTION) {
       // Call init(plugin)
       lua_rawgeti(L, LUA_REGISTRYINDEX, m_plugin.pluginRef);
-      lua_pcall(L, 1, 1, 0);
+      if (lua_pcall(L, 1, 1, 0) != LUA_OK) {
+        if (const char* s = lua_tostring(L, -1))
+          m_engine->ConsoleError(s);
+        m_engine->ConsoleError(Strings::extensions_error_loading(m_displayName));
+        enable(false);
+        return;
+      }
       lua_pop(L, 1);
     }
     else {
@@ -1020,7 +1034,12 @@ void Extension::exitScripts()
       // Get the exit() function, the "plugin" object, and call exit(plugin)
       lua_rawgeti(L, LUA_REGISTRYINDEX, script.exitFunctionRef);
       lua_rawgeti(L, LUA_REGISTRYINDEX, m_plugin.pluginRef);
-      lua_pcall(L, 1, 0, 0);
+      if (lua_pcall(L, 1, 0, 0) != LUA_OK) {
+        LOG(ERROR,
+            "Extension %s script failed during exit() - %s",
+            script.fn.c_str(),
+            lua_tostring(L, -1));
+      }
 
       luaL_unref(L, LUA_REGISTRYINDEX, script.exitFunctionRef);
       script.exitFunctionRef = LUA_REFNIL;
@@ -1159,7 +1178,14 @@ Extensions::Extensions()
       }
 
       try {
-        loadExtension(dir, fullFn, isBuiltinExtension);
+        const Extension* ext = loadExtension(dir, fullFn, isBuiltinExtension);
+
+        // Since we now initialize after Strings, we need check if the current language belongs to
+        // an extension and reload it.
+        for (const auto& [id, _] : ext->languages()) {
+          if (id == Strings::instance()->currentLanguage())
+            Strings::instance()->reloadLanguage();
+        }
       }
       catch (const std::exception& ex) {
         LOG(ERROR, "EXT: Error loading extension from '%s': %s\n", dir.c_str(), ex.what());
@@ -1440,7 +1466,7 @@ Extension* Extensions::installCompressedExtension(const std::string& zipFn,
   Extension* extension =
     loadExtension(info.dstPath, base::join_path(info.dstPath, kPackageJson), false);
   if (!extension)
-    throw base::Exception("Error adding the new extension");
+    throw base::Exception(Strings::extensions_error_adding());
 
   // Generate signals
   generateExtensionSignals(extension);
@@ -1455,12 +1481,12 @@ Extension* Extensions::loadExtension(const std::string& path,
   auto json = read_json_file(fullPackageFilename);
   const std::string& name = json.at("name");
   if (name.empty())
-    throw base::Exception("Error loading extension '%s', empty name", path.c_str());
+    throw base::Exception(Strings::extensions_error_loading_extension(path));
   const auto& version = json.value("version", "");
   const auto& displayName = json.value("displayName", name);
 
   if (find(name) != nullptr)
-    throw base::Exception("An extension with the name '%s' already exists", name.c_str());
+    throw base::Exception(Strings::extensions_error_loading_exists(name));
 
   LOG("EXT: Extension '%s' loaded\n", name.c_str());
 
