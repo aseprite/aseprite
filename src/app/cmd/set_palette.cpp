@@ -99,6 +99,9 @@ void SetPalette::onUndo(Context* ctx)
 
 void SetPalette::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldNColors != m_newNColors || m_oldTransparentIndex != m_newTransparentIndex ||
+         m_oldColors != m_newColors);
+
   doc::Sprite* sprite = this->sprite();
   Doc* doc = static_cast<Doc*>(sprite->document());
   doc->notifyPaletteChanged();

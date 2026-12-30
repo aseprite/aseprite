@@ -351,9 +351,12 @@ void SpritePropertiesCommand::onExecute(Context* context)
       try {
         ContextWriter writer(context);
         Sprite* sprite(writer.sprite());
-        Tx tx(writer, Strings::sprite_properties_assign_color_profile());
-        tx(new cmd::AssignColorProfile(sprite, colorSpaces[selectedColorProfile]->gfxColorSpace()));
-        tx.commit();
+        auto newCS = colorSpaces[selectedColorProfile]->gfxColorSpace();
+        if (!sprite->colorSpace()->nearlyEqual(*newCS)) {
+          Tx tx(writer, Strings::sprite_properties_assign_color_profile());
+          tx(new cmd::AssignColorProfile(sprite, newCS));
+          tx.commit();
+        }
       }
       catch (const base::Exception& e) {
         Console::showException(e);

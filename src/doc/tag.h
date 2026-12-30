@@ -49,7 +49,7 @@ public:
 
   bool contains(const frame_t frame) const { return (frame >= m_from && frame <= m_to); }
 
-public:
+private:
   Tags* m_owner;
   frame_t m_from, m_to;
   std::string m_name;

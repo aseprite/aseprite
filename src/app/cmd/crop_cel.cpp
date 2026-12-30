@@ -47,6 +47,8 @@ void CropCel::onUndo(Context* ctx)
 
 void CropCel::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldBounds != m_newBounds);
+
   Cel* cel = this->cel();
   if (!cel)
     return;

@@ -95,9 +95,12 @@ LUA_FUNCTION(Tag_set_fromFrame)
 {
   auto tag = get_docobj<Tag>(L, 1);
   const auto fromFrame = get_frame_number_from_arg(L, 2);
-  Tx tx(tag->sprite());
-  tx(new cmd::SetTagRange(tag, fromFrame, std::max(fromFrame, tag->toFrame())));
-  tx.commit();
+  const auto toFrame = std::max(fromFrame, tag->toFrame());
+  if (tag->fromFrame() != fromFrame || tag->toFrame() != toFrame) {
+    Tx tx(tag->sprite());
+    tx(new cmd::SetTagRange(tag, fromFrame, toFrame));
+    tx.commit();
+  }
   return 0;
 }
 
@@ -105,9 +108,13 @@ LUA_FUNCTION(Tag_set_toFrame)
 {
   auto tag = get_docobj<Tag>(L, 1);
   const auto toFrame = get_frame_number_from_arg(L, 2);
-  Tx tx(tag->sprite());
-  tx(new cmd::SetTagRange(tag, std::min(tag->fromFrame(), toFrame), toFrame));
-  tx.commit();
+  const int fromFrame = std::min(tag->fromFrame(), toFrame);
+
+  if (tag->fromFrame() != fromFrame || tag->toFrame() != toFrame) {
+    Tx tx(tag->sprite());
+    tx(new cmd::SetTagRange(tag, fromFrame, toFrame));
+    tx.commit();
+  }
   return 0;
 }
 
@@ -115,7 +122,7 @@ LUA_FUNCTION(Tag_set_name)
 {
   auto tag = get_docobj<Tag>(L, 1);
   const char* name = lua_tostring(L, 2);
-  if (name) {
+  if (name && tag->name() != name) {
     Tx tx(tag->sprite());
     tx(new cmd::SetTagName(tag, name));
     tx.commit();
@@ -126,10 +133,12 @@ LUA_FUNCTION(Tag_set_name)
 LUA_FUNCTION(Tag_set_aniDir)
 {
   auto tag = get_docobj<Tag>(L, 1);
-  const int aniDir = lua_tointeger(L, 2);
-  Tx tx(tag->sprite());
-  tx(new cmd::SetTagAniDir(tag, (doc::AniDir)aniDir));
-  tx.commit();
+  const auto aniDir = static_cast<doc::AniDir>(lua_tointeger(L, 2));
+  if (tag->aniDir() != aniDir) {
+    Tx tx(tag->sprite());
+    tx(new cmd::SetTagAniDir(tag, aniDir));
+    tx.commit();
+  }
   return 0;
 }
 
@@ -137,9 +146,11 @@ LUA_FUNCTION(Tag_set_repeats)
 {
   auto tag = get_docobj<Tag>(L, 1);
   const int repeat = lua_tointeger(L, 2);
-  Tx tx(tag->sprite());
-  tx(new cmd::SetTagRepeat(tag, repeat));
-  tx.commit();
+  if (tag->repeat() != repeat) {
+    Tx tx(tag->sprite());
+    tx(new cmd::SetTagRepeat(tag, repeat));
+    tx.commit();
+  }
   return 0;
 }
 

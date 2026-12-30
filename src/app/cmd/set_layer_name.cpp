@@ -39,6 +39,8 @@ void SetLayerName::onUndo(Context* ctx)
 
 void SetLayerName::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldName != m_newName);
+
   Layer* layer = this->layer();
   Doc* doc = static_cast<Doc*>(layer->sprite()->document());
   DocEvent ev(doc);

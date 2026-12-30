@@ -39,6 +39,8 @@ void SetLayerBlendMode::onUndo(Context* ctx)
 
 void SetLayerBlendMode::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldBlendMode != m_newBlendMode);
+
   Layer* layer = this->layer();
   Doc* doc = static_cast<Doc*>(layer->sprite()->document());
   DocEvent ev(doc);

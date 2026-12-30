@@ -145,27 +145,37 @@ LUA_FUNCTION(Cel_set_position)
 {
   auto cel = get_docobj<Cel>(L, 1);
   const gfx::Point pos = convert_args_into_point(L, 2);
-  Tx tx(cel->sprite());
-  tx(new cmd::SetCelPosition(cel, pos));
-  tx.commit();
+  if (cel->position() != pos) {
+    Tx tx(cel->sprite());
+    tx(new cmd::SetCelPosition(cel, pos));
+    tx.commit();
+  }
   return 0;
 }
 
 LUA_FUNCTION(Cel_set_opacity)
 {
   auto cel = get_docobj<Cel>(L, 1);
-  Tx tx(cel->sprite());
-  tx(new cmd::SetCelOpacity(cel, lua_tointeger(L, 2)));
-  tx.commit();
+  int opacity = lua_tointeger(L, 2);
+
+  if (cel->opacity() != opacity) {
+    Tx tx(cel->sprite());
+    tx(new cmd::SetCelOpacity(cel, opacity));
+    tx.commit();
+  }
   return 0;
 }
 
 LUA_FUNCTION(Cel_set_zIndex)
 {
   auto cel = get_docobj<Cel>(L, 1);
-  Tx tx(cel->sprite());
-  tx(new cmd::SetCelZIndex(cel, lua_tointeger(L, 2)));
-  tx.commit();
+  int zindex = lua_tointeger(L, 2);
+
+  if (cel->zIndex() != zindex) {
+    Tx tx(cel->sprite());
+    tx(new cmd::SetCelZIndex(cel, zindex));
+    tx.commit();
+  }
   return 0;
 }
 

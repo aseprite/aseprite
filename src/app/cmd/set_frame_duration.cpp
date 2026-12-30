@@ -39,6 +39,8 @@ void SetFrameDuration::onUndo(Context* ctx)
 
 void SetFrameDuration::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldDuration != m_newDuration);
+
   Sprite* sprite = this->sprite();
   Doc* doc = static_cast<Doc*>(sprite->document());
   DocEvent ev(doc);

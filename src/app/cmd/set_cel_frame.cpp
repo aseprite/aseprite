@@ -44,6 +44,8 @@ void SetCelFrame::onUndo(Context* ctx)
 
 void SetCelFrame::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldFrame != m_newFrame);
+
   Cel* cel = this->cel();
   Doc* doc = static_cast<Doc*>(cel->sprite()->document());
   DocEvent ev(doc);

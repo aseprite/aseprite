@@ -39,6 +39,8 @@ void SetCelZIndex::onUndo(Context* ctx)
 
 void SetCelZIndex::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldZIndex != m_newZIndex);
+
   Cel* cel = this->cel();
   Doc* doc = static_cast<Doc*>(cel->document());
   DocEvent ev(doc);

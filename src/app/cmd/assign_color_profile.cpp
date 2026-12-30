@@ -39,6 +39,8 @@ void AssignColorProfile::onUndo(Context* ctx)
 
 void AssignColorProfile::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldCS->nearlyEqual(*m_newCS));
+
   doc::Sprite* sprite = this->sprite();
   Doc* doc = static_cast<Doc*>(sprite->document());
   doc->notifyColorSpaceChanged();

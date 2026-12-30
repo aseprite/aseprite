@@ -43,6 +43,8 @@ void SetPixelRatio::onUndo(Context* ctx)
 
 void SetPixelRatio::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldRatio != m_newRatio);
+
   Sprite* sprite = this->sprite();
   Doc* doc = static_cast<Doc*>(sprite->document());
   DocEvent ev(doc);

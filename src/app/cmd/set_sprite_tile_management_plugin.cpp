@@ -40,6 +40,8 @@ void SetSpriteTileManagementPlugin::onUndo(Context* ctx)
 
 void SetSpriteTileManagementPlugin::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldValue != m_newValue);
+
   Sprite* spr = sprite();
   Doc* doc = static_cast<Doc*>(spr->document());
   DocEvent ev(doc);

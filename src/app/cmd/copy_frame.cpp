@@ -35,7 +35,8 @@ void CopyFrame::onExecute(Context* ctx)
   int msecs = sprite->frameDuration(fromFrame);
 
   executeAndAdd(ctx, new cmd::AddFrame(sprite, m_newFrame));
-  executeAndAdd(ctx, new cmd::SetFrameDuration(sprite, m_newFrame, msecs));
+  if (sprite->frameDuration(m_newFrame) != msecs)
+    executeAndAdd(ctx, new cmd::SetFrameDuration(sprite, m_newFrame, msecs));
 
   // Do not copy cels (cmd::CopyCel must be called from outside)
 }

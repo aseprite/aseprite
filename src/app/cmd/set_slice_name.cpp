@@ -42,6 +42,8 @@ void SetSliceName::onUndo(Context* ctx)
 
 void SetSliceName::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldName != m_newName);
+
   Slice* slice = this->slice();
   Sprite* sprite = slice->owner()->sprite();
   Doc* doc = static_cast<Doc*>(sprite->document());

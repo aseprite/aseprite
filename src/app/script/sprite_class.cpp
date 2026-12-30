@@ -308,9 +308,12 @@ LUA_FUNCTION(Sprite_assignColorSpace)
 {
   auto sprite = get_docobj<Sprite>(L, 1);
   auto cs = get_obj<gfx::ColorSpace>(L, 2);
-  Tx tx(sprite);
-  tx(new cmd::AssignColorProfile(sprite, base::make_ref<gfx::ColorSpace>(*cs)));
-  tx.commit();
+
+  if (!sprite->colorSpace()->nearlyEqual(*cs)) {
+    Tx tx(sprite);
+    tx(new cmd::AssignColorProfile(sprite, base::make_ref<gfx::ColorSpace>(*cs)));
+    tx.commit();
+  }
   return 1;
 }
 
@@ -909,9 +912,11 @@ LUA_FUNCTION(Sprite_set_transparentColor)
 {
   auto sprite = get_docobj<Sprite>(L, 1);
   const int index = lua_tointeger(L, 2);
-  Tx tx(sprite);
-  tx(new cmd::SetTransparentColor(sprite, index));
-  tx.commit();
+  if (sprite->transparentColor() != index) {
+    Tx tx(sprite);
+    tx(new cmd::SetTransparentColor(sprite, index));
+    tx.commit();
+  }
   return 0;
 }
 
@@ -939,9 +944,11 @@ LUA_FUNCTION(Sprite_set_width)
 {
   auto sprite = get_docobj<Sprite>(L, 1);
   const int width = lua_tointeger(L, 2);
-  Tx tx(sprite);
-  tx(new cmd::SetSpriteSize(sprite, width, sprite->height()));
-  tx.commit();
+  if (sprite->width() != width) {
+    Tx tx(sprite);
+    tx(new cmd::SetSpriteSize(sprite, width, sprite->height()));
+    tx.commit();
+  }
   return 0;
 }
 
@@ -949,9 +956,11 @@ LUA_FUNCTION(Sprite_set_height)
 {
   auto sprite = get_docobj<Sprite>(L, 1);
   const int height = lua_tointeger(L, 2);
-  Tx tx(sprite);
-  tx(new cmd::SetSpriteSize(sprite, sprite->width(), height));
-  tx.commit();
+  if (sprite->height() != height) {
+    Tx tx(sprite);
+    tx(new cmd::SetSpriteSize(sprite, sprite->width(), height));
+    tx.commit();
+  }
   return 0;
 }
 
@@ -984,9 +993,11 @@ LUA_FUNCTION(Sprite_set_gridBounds)
 {
   auto sprite = get_docobj<Sprite>(L, 1);
   const gfx::Rect bounds = convert_args_into_rect(L, 2);
-  Tx tx(sprite);
-  tx(new cmd::SetGridBounds(sprite, bounds));
-  tx.commit();
+  if (sprite->gridBounds() != bounds) {
+    Tx tx(sprite);
+    tx(new cmd::SetGridBounds(sprite, bounds));
+    tx.commit();
+  }
   return 0;
 }
 
@@ -1007,9 +1018,12 @@ LUA_FUNCTION(Sprite_set_pixelRatio)
   double gcd = base::gcd(double(pixelRatio.w), double(pixelRatio.h));
   pixelRatio.w = int(double(pixelRatio.w) / gcd);
   pixelRatio.h = int(double(pixelRatio.h) / gcd);
-  Tx tx(sprite);
-  tx(new cmd::SetPixelRatio(sprite, pixelRatio));
-  tx.commit();
+
+  if (sprite->pixelRatio() != pixelRatio) {
+    Tx tx(sprite);
+    tx(new cmd::SetPixelRatio(sprite, pixelRatio));
+    tx.commit();
+  }
   return 0;
 }
 

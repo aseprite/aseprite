@@ -81,7 +81,7 @@ LUA_FUNCTION(Slice_set_name)
 {
   auto slice = get_docobj<Slice>(L, 1);
   const char* name = lua_tostring(L, 2);
-  if (name) {
+  if (name && slice->name() != name) {
     Tx tx(slice->sprite());
     tx(new cmd::SetSliceName(slice, name));
     tx.commit();

@@ -40,6 +40,8 @@ void SetTagName::onUndo(Context* ctx)
 
 void SetTagName::onFireNotifications(Context* ctx)
 {
+  ASSERT(m_oldName != m_newName);
+
   Tag* tag = this->tag();
   Sprite* sprite = tag->owner()->sprite();
   Doc* doc = static_cast<Doc*>(sprite->document());
