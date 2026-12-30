@@ -47,6 +47,7 @@ bool show_file_selector(const std::string& title,
 #elif LAF_LINUX
     // Connect laf-os <-> laf-dlgs information about the X11 server
     // connection.
+    spec.x11lib = os::X11::instance();
     spec.x11display = os::X11::instance()->display();
 #endif
 
