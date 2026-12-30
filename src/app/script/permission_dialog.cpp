@@ -126,6 +126,7 @@ PermissionDialog::PermissionDialog(const std::string& origin,
       break;
     case Permission::Debug:
       permissionLabel()->setText(Strings::script_access_permission_debug());
+      permissionWarning()->setText(Strings::script_access_permission_debug_warning(who));
       break;
     case Permission::Bytecode:
       permissionLabel()->setText(Strings::script_access_permission_bytecode());

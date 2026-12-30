@@ -34,6 +34,7 @@
 #include "base/fstream_path.h"
 #include "base/mem_utils.h"
 #include "base/replace_string.h"
+#include "base/split_string.h"
 #include "doc/algorithm/flip_type.h"
 #include "doc/anidir.h"
 #include "doc/color_mode.h"
@@ -234,6 +235,7 @@ struct PackagePath {
 // Stores the original C functions that we end up replacing
 struct {
   lua_CFunction dofile = nullptr;
+  lua_CFunction load = nullptr;
   lua_CFunction loadfile = nullptr;
   lua_CFunction os_execute = nullptr;
 
@@ -353,7 +355,17 @@ Engine::Engine(const std::string& extensionName)
 
   lua_getglobal(L, "package");
   ENGINE_REPLACE_FUNC(package, loadlib);
-  lua_pop(L, 1);
+
+  // Replaces most of the searchers in package.searchers, the Lua one is reimplemented to check for
+  // bytecode permissions and the C module ones are removed.
+  lua_getfield(L, -1, "searchers");
+  lua_pushcfunction(L, &wrap<&Engine::searcher_Lua>);
+  lua_rawseti(L, -2, 2);
+  lua_pushnil(L);
+  lua_rawseti(L, -2, 3);
+  lua_pushnil(L);
+  lua_rawseti(L, -2, 4);
+  lua_pop(L, 2);
 
   lua_getglobal(L, "debug");
   lua_pushcfunction(L, unsupported_error);
@@ -390,6 +402,12 @@ Engine::Engine(const std::string& extensionName)
     lua_pop(L, 1);
   }
   lua_register(L, "loadfile", &wrap<&Engine::lua_loadfile>);
+  if (!g_original.load) {
+    lua_getglobal(L, "load");
+    g_original.load = lua_tocfunction(L, -1);
+    lua_pop(L, 1);
+  }
+  lua_register(L, "load", &wrap<&Engine::lua_load>);
 
   // Register constants
   lua_createtable(L, 0, 5);
@@ -637,23 +655,12 @@ int Engine::lua_dofile()
     return g_original.dofile(L);
   }
 
-  std::string filename(argFname);
-  if (!base::is_file(filename)) {
-    const auto top = m_scriptStack.empty() ? m_baseScript : m_scriptStack.top();
-
-    // Try to complete a relative filename
-    const std::string altFilename = base::join_path(base::get_file_path(top), filename);
-    if (base::is_file(altFilename))
-      filename = altFilename;
-  }
-
-  const std::string code = read_code(filename, 4);
-  if (code.substr(0, 4) == LUA_SIGNATURE)
-    accessGate(Permission::Bytecode);
+  const auto filename = checkCodeFilename(argFname);
 
   lua_settop(L, 1);
   if (luaL_loadfile(L, filename.c_str()) != LUA_OK)
     return lua_error(L);
+
   {
     const PackagePath set(L, filename, m_scriptStack);
     lua_callk(L, 0, LUA_MULTRET, 0, dofilecont);
@@ -662,14 +669,42 @@ int Engine::lua_dofile()
   return dofilecont(L, 0, 0);
 }
 
+int Engine::lua_load()
+{
+  // load() supports a function argument so the code can be chunked, since that would mean checking
+  // every chunk and running a bunch of code, we do not support it. loadfile is already chunked if
+  // that is necessary.
+  if (lua_type(L, 1) != LUA_TSTRING)
+    return luaL_error(L, "load() function chunks not supported");
+
+  size_t len = 0;
+  const char* s = lua_tolstring(L, 1, &len);
+  const std::string_view code(s, len);
+  if (isBytecode(code))
+    accessGate(Permission::Bytecode);
+
+  return g_original.load(L);
+}
+
 int Engine::lua_loadfile()
 {
+  const char* argFname = luaL_optstring(L, 1, NULL);
+
   // fname is not optional if we are running in GUI mode as it blocks
   // the program.
-  const auto* app = App::instance();
-  if (app && app->isGui() && !lua_isstring(L, 1)) {
-    return luaL_error(L, "loadfile() for stdin cannot be used when running in GUI mode");
+  if (!argFname) {
+    if (App::instance()->isGui())
+      return luaL_error(L, "loadfile() for stdin cannot be used when running in GUI mode");
+    return g_original.loadfile(L);
   }
+
+  const std::string filename = checkCodeFilename(argFname);
+  // Replace the filename argument in case the relative path resolution found a different file.
+  if (!filename.empty()) {
+    lua_pushstring(L, filename.c_str());
+    lua_replace(L, 1);
+  }
+
   return g_original.loadfile(L);
 }
 
@@ -836,6 +871,38 @@ int Engine::lua_package_loadlib()
   return g_original.package_loadlib(L);
 }
 
+int Engine::searcher_Lua()
+{
+  // Reimplements the original searcher_Lua logic, uses "." for directory separators for modules,
+  // then replaces any question marks (LUA_PATH_MARK) with the new name, and finally splits the
+  // string with ";" (LUA_PATH_SEP) to search individually in these paths for the Lua files.
+  std::string name = luaL_checkstring(L, 1);
+  base::replace_string(name, ".", LUA_DIRSEP);
+
+  lua_getglobal(L, "package");
+  lua_getfield(L, -1, "path");
+  std::string path = lua_tostring(L, -1);
+  lua_pop(L, 2);
+
+  base::replace_string(path, LUA_PATH_MARK, name);
+
+  std::vector<std::string> paths;
+  base::split_string(path, paths, LUA_PATH_SEP);
+
+  for (const auto& file : paths) {
+    if (base::is_file(file)) {
+      const std::string result = checkCodeFilename(file);
+      if (luaL_loadfilex(L, result.c_str(), "bt") == LUA_OK) {
+        lua_pushstring(L, result.c_str());
+        return 2;
+      }
+      break;
+    }
+  }
+
+  return 1;
+}
+
 int Engine::lua_io_open()
 {
   const std::string path = base::normalize_path(base::get_absolute_path(luaL_checkstring(L, 1)));
@@ -886,6 +953,31 @@ int Engine::absoluteFilenameAccess(const lua_CFunction func, const bool readOnly
   }
 
   return func(L);
+}
+
+std::string Engine::checkCodeFilename(const std::string& scriptFilename)
+{
+  std::string filename = base::normalize_path(scriptFilename);
+  if (!base::is_file(filename)) {
+    const auto top = m_scriptStack.empty() ? m_baseScript : m_scriptStack.top();
+
+    // Try to complete a relative filename
+    filename = base::normalize_path(base::join_path(base::get_file_path(top), filename));
+
+    if (!base::is_file(filename))
+      return std::string();
+  }
+
+  const std::string code = read_code(filename, 4);
+  if (isBytecode(code))
+    accessGate(Permission::Bytecode);
+
+  return filename;
+}
+
+bool Engine::isBytecode(const std::string_view code)
+{
+  return code.substr(0, 4) == LUA_SIGNATURE;
 }
 
 bool Engine::requestAccess(const Permission permission, const std::string& match)

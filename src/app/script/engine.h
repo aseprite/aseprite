@@ -86,6 +86,7 @@ public:
 private:
   // Functions registered directly to Lua:
   int lua_dofile();
+  int lua_load();
   int lua_loadfile();
   int lua_print();
   int lua_io_input();
@@ -100,8 +101,18 @@ private:
   int lua_os_rename();
   int lua_package_loadlib();
 
+  // Searcher for package.searchers
+  int searcher_Lua();
+
   // Helper to run similar code for IO access to files
   int absoluteFilenameAccess(lua_CFunction func, bool readOnly = true);
+
+  // Loads the given script filename with script-relative paths and reads it to check if it's
+  // bytecode, in which case it accessGate()s it
+  std::string checkCodeFilename(const std::string& scriptFilename);
+
+  // Checks if the given code snippet against the Lua bytecode signature
+  static bool isBytecode(std::string_view code);
 
   lua_State* L;
   Debugger* m_debugger = nullptr;

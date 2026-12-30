@@ -117,6 +117,7 @@ constexpr bool permission_is_scary(const Permission p)
     case Permission::IOWrite:
     case Permission::Bytecode:
     case Permission::Execute:
+    case Permission::Debug:
     case Permission::LoadLib:  return true;
     default:                   return false;
   }
