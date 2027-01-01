@@ -18,6 +18,8 @@
 #   --norun   Doesn't auto-run when using --auto
 #
 
+set -euo pipefail
+
 echo "======================= BUILD ASEPRITE HELPER ========================"
 
 # Check that we are running the script from the Aseprite clone directory.
