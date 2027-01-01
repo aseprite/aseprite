@@ -22,7 +22,7 @@ The translation work of Aseprite is only possible thanks to the
 contribution, help, and good will of several translators coordinated
 through our Weblate project:
 
-* [Translation Credits](strings/README.md)
+* [Translation Credits](data/strings/README.md)
 
 ## Graphics
 
